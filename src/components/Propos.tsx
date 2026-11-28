@@ -4,8 +4,17 @@ import "./Propos.scss";
 import {
  HandHeart,
  BookOpen,
- MapPinHouse
+ MapPinHouse,
+ Sprout,
+ Wheat,
+ PackageCheck,
+ Truck,
+ LineDotRightHorizontal
 } from "lucide-react";
+import alaotra1 from "../assets/mada_final.png";
+import alaotra2 from "../assets/riziere_alaotra.jpg";
+import alaotra3 from "../assets/images.jpg";
+import txt from "../assets/Textealaotra.png";
 
 
 function Propos() {
@@ -22,36 +31,58 @@ function Propos() {
             </div>
             <div className="bas">
                 <div className="gauche">
-                    <h3><BookOpen size={15} />Notre histoire </h3>
+                    <h3><BookOpen size={13} />Notre histoire </h3>
                     <div className="desc">
-                        <p>Vary Hikari est né en 2025 d'une volonté de proposer du riz de qualité, adapté aux besoins des particuliers comme des professionnels.</p> <br />
-                        <p>Parce que chaque préparation mérite un riz adapté, nous accordons une importance particulière au choix de nos produits, à leur conservation et à leur présentation.</p> <br />
-                        <p>Notre ambition est de devenir une référence pour tous ceux qui recherchent un riz de qualité.</p>
+                        <p><span><LineDotRightHorizontal size={12} className="linedot"/> </span>Vary Hikari est né en 2025 d'une volonté de proposer du riz de qualité, adapté aux besoins des particuliers comme des professionnels.</p> <br />
+                        <p><span><LineDotRightHorizontal size={12} className="linedot"/> </span>Parce que chaque préparation mérite un riz adapté, nous accordons une importance particulière au choix de nos produits, à leur conservation et à leur présentation.</p> <br />
+                        <p><span><LineDotRightHorizontal size={12} className="linedot"/> </span>Notre ambition est de devenir une référence pour tous ceux qui recherchent un riz de qualité.</p>
                     </div>
-                    <h3><MapPinHouse size={15}/>Du cœur des terres malgaches à votre table.</h3>
+                    <h3><MapPinHouse size={13}/>Du cœur des terres malgaches à votre table.</h3>
                     <div className="desc"> 
-                        <p>Chez Vary Hikari, nous cultivons nous-mêmes le riz que nous proposons à nos clients.</p> <br /> 
-                        <p>De la préparation des terres jusqu'à la récolte, nous accordons une attention particulière à chaque étape de la production.</p> <br />
-                        <p>Implantés dans des régions agricoles de Madagascar, notamment à Alaotra-Mangoro, nous souhaitons valoriser les richesses de nos terres et proposer un riz cultivé avec soin.</p>
+                        <p><span><LineDotRightHorizontal size={12} className="linedot"/> </span>Chez Vary Hikari, nous cultivons nous-mêmes le riz que nous proposons à nos clients.</p> <br /> 
+                        <p><span><LineDotRightHorizontal size={12} className="linedot"/> </span>De la préparation des terres jusqu'à la récolte, nous accordons une attention particulière à chaque étape de la production.</p> <br />
+                        <p><span><LineDotRightHorizontal size={12} className="linedot"/> </span>Implantés dans des régions agricoles de Madagascar, notamment à Alaotra-Mangoro, nous souhaitons valoriser les richesses de nos terres et proposer un riz cultivé avec soin.</p>
                     </div>
                 </div>
-                <div className="droite"></div>
+                <div className="droite">
+                    <div className="dg">
+                        <img src={alaotra1} alt="carte" />
+                    </div>
+                    <div className="dm">
+                        <img src={txt} alt="carte" />
+                    </div>
+                    <div className="dd">
+                        <div className="dd1"><img src={alaotra2} alt="carte" /></div>
+                        <div className="dd2"><img src={alaotra3} alt="carte" /></div>
+                    </div>
+                </div>
             </div>
             <div className="tresbas">
                 <div className="basdiv">
+                   
                     <h4>
+                         <Sprout size={15}/>
                         Nous cultivons
                     </h4>
                     <p>Nous sommes directement les producteurs</p>
                 </div>
                  <div className="basdiv">
                     <h4>
+                    <Wheat size={15}/>
                         Nous recoltons
                     </h4>
                     <p>Nous valorisons le fruit de nos propres récoltes. </p>
                 </div>
+                 <div className="basdiv">
+                    <h4>
+                    <PackageCheck size={15}/>
+                        Nous conditionnons
+                    </h4>
+                    <p>Nous préparons nos produits pour nos clients. </p>
+                </div>
                 <div className="basdiv">
                     <h4>
+                    <Truck size={15}/>
                        Nous commercialisons
                     </h4>
                     <p>Nous vendons directement notre production.</p>

@@ -9,7 +9,7 @@
   overflow: hidden;
    .propos-container {
     width: 97%;
-    height:570px;
+    // height:570px;
     border-radius: 20px;
     overflow: hidden;
     margin-top: 0%;
@@ -33,11 +33,12 @@
     .description p{
         font-size: 12px;
         font-family: var(--font-ppale);
-        color: rgba(0, 0, 0, 0.594);
+        // color: rgba(0, 0, 0, 0.594);
         font-weight: 600;
         text-transform: uppercase;
         line-height: 30px;
         text-align: center;
+        color: var(--bleu);
     }
    }
    .bas{
@@ -51,7 +52,7 @@
             padding-left: 50px;
 
             h3{
-                font-size: 13px;
+                font-size: 12px;
                 font-family: var(--fontitre);
                 display: flex;
                 align-items: center;
@@ -66,31 +67,86 @@
                     font-family: var(--font-ppale);
                     margin: -3px;
                     font-weight: 600;
-                    color: rgba(0, 0, 0, 0.626)
+                    color: rgba(0, 0, 0, 0.553);
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    .linedot{
+                        color: var(--bleu);
+                       
+                    }
                 };
             }
         }
         .droite{
             width: 50%;
-            background-color: blue;
+            // background-color: blue;
+            display: flex;
+            align-items: center;
+            justify-content: end;
+            box-sizing: border-box;
+            padding: 10px 10px;
+            padding-right: 50px;
+            gap: 20px;
+            .dg {
+                img{
+                    width: 260px;
+                }
+            }
+            .dm{
+                img{
+                    width: 22px;
+                }
+            }
+            .dd{
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                overflow: hidden;
+                gap: 10px;
+                img{
+                border-radius: 10px;
+                    width: 200px;
+                }
+            }
+            
         }
    }
    .tresbas{
         display: flex;
         align-items: center;
         gap: 20px;
+        width: 100%;
+        justify-content: center;
+        padding: 30px;
+        padding-top: 10px;
+        box-sizing: border-box;
+        // background-color: gray;
         .basdiv{
-            background-color: blue;
+            // background-color: blue;
             border-radius: 20px;
             padding: 10px 20px;
             box-sizing: border-box;
+            font-family: var(--font-ppale);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
             h4{
                 margin: 0;
-                font-size: 15px;
-
+                font-size: 13px;
+                display: flex;
+                align-items: center;
+                flex-direction: column;
+                gap: 5px;
+                margin-bottom: 5px;
+                color: var(--bleu);
             }
             p{
-                font-size: 12px;
+                font-size: 11px;
+                margin: 0;
+                margin-bottom: 5px;
+                color: rgba(0, 0, 0, 0.539);
             }
         }
    }
