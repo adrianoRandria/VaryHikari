@@ -1,0 +1,25 @@
+
+@import url('https://googleapis.com');
+
+@import url('https://googleapis.com');
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-family: Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+:root{
+   --dore: #B38728;
+    --bleu: #291860;
+    --font-ppale: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --fontitre : "Handlee", cursive;
+}

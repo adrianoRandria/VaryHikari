@@ -1,0 +1,97 @@
+.propos {
+  position: relative;
+  width: 100%;
+  min-height: 650px;
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  align-items: center;
+  overflow: hidden;
+   .propos-container {
+    width: 97%;
+    height:570px;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 0%;
+    // background-color: red;
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    flex-direction: column;
+    .titrekely{
+        p{
+            font-size: 12px;
+            font-weight: 600;
+            font-family: var(--font-ppale);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: rgba(0, 0, 0, 0.603);
+        }
+    }
+    .description p{
+        font-size: 12px;
+        font-family: var(--font-ppale);
+        color: rgba(0, 0, 0, 0.594);
+        font-weight: 600;
+        text-transform: uppercase;
+        line-height: 30px;
+        text-align: center;
+    }
+   }
+   .bas{
+    display: flex;
+    width: 100%;
+        .gauche{
+            width: 50%;
+            // background-color: red;
+            box-sizing: border-box;
+            padding: 10px 10px;
+            padding-left: 50px;
+
+            h3{
+                font-size: 13px;
+                font-family: var(--fontitre);
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                margin-top: 20px;
+                color: var(--dore);
+            }
+            .desc{
+                margin-left: 20px;
+                p{
+                    font-size: 12px;
+                    font-family: var(--font-ppale);
+                    margin: -3px;
+                    font-weight: 600;
+                    color: rgba(0, 0, 0, 0.626)
+                };
+            }
+        }
+        .droite{
+            width: 50%;
+            background-color: blue;
+        }
+   }
+   .tresbas{
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        .basdiv{
+            background-color: blue;
+            border-radius: 20px;
+            padding: 10px 20px;
+            box-sizing: border-box;
+            h4{
+                margin: 0;
+                font-size: 15px;
+
+            }
+            p{
+                font-size: 12px;
+            }
+        }
+   }
+}
