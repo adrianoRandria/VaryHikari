@@ -1,0 +1,96 @@
+
+@import url('https://googleapis.com');
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-family: Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+:root{
+   --dore: #B38728;
+    --bleu: #291860;
+    --fontitre: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; 
+    --font-ppale: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    // --fontitre : "Handlee", cursive;
+}
+
+/* Pour Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F5F5F3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--dore);
+  border-radius: 20px;
+  transition: all 0.3s;
+  border: 2px solid #F5F5F3;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A77B20;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #C9972C #F5F5F3;
+}
+
+.container_ppale{
+   position: relative;
+  width: 100%;
+  // min-height: 650px;
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  align-items: center;
+  overflow: hidden;
+}
+.container_second{
+    width: 97%;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 0%;
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    flex-direction: column;
+    .titrekely{
+            p{
+                font-size: 12px;
+                font-weight: 600;
+                font-family: var(--font-ppale);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                color: rgba(0, 0, 0, 0.603);
+            }
+        }
+}
+
+.chargement{
+  width: 100%;
+  height: 100vh;
+  background-color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  .charg_div{
+    background-color: transparent;
+    img{
+      width: 200px;
+    }
+  }
+}

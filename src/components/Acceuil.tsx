@@ -1,7 +1,7 @@
 
 import "./Accueil.scss";
 
-import titre from "../assets/titrehikari.png";
+import titre from "../assets/titrehikari.webp";
 import {
  ArrowDown
 } from "lucide-react";

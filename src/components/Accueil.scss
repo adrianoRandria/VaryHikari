@@ -16,7 +16,7 @@
     // background-color: red;
     background-position: center;
     background-size: cover;
-    background-image: url(../assets/beautiful-landscape.jpg);
+    background-image: url(../assets/rice-field-sunlight.webp);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -28,8 +28,32 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background-color: rgba(0, 0, 0, 0.242);
-      backdrop-filter: blur(0px);
+      background-color: rgba(0, 0, 0, 0.224);
+      // backdrop-filter: blur(2px);
+      //  &::before {
+      //   content: "";
+      //   position: absolute;
+      //   inset: 0;
+      //   z-index: -1;
+
+      //   backdrop-filter: blur(10px);
+
+      //   mask-image: radial-gradient(
+      //     ellipse at center,
+      //     black 0%,
+      //     rgba(0, 0, 0, 0.8) 25%,
+      //     rgba(0, 0, 0, 0.3) 55%,
+      //     transparent 80%
+      //   );
+
+      //   -webkit-mask-image: radial-gradient(
+      //     ellipse at center,
+      //     black 0%,
+      //     rgba(0, 0, 0, 0.8) 25%,
+      //     rgba(0, 0, 0, 0.3) 55%,
+      //     transparent 80%
+      //   );
+      // }
 
       .grandtitre{
         padding: 0;
@@ -37,6 +61,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
+        margin-bottom: 40px;
         // gap: 20px;
         
         span{

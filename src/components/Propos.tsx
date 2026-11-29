@@ -11,17 +11,17 @@ import {
  Truck,
  LineDotRightHorizontal
 } from "lucide-react";
-import alaotra1 from "../assets/mada_final.png";
-import alaotra2 from "../assets/riziere_alaotra.jpg";
-import alaotra3 from "../assets/images.jpg";
-import txt from "../assets/Textealaotra.png";
+import alaotra1 from "../assets/mada_final.webp";
+import alaotra2 from "../assets/riziere_alaotra.webp";
+import alaotra3 from "../assets/images.webp";
+import txt from "../assets/Textealaotra.webp";
 
 
 function Propos() {
  
   return (
-    <section className="propos" id="propoos">
-        <div className="propos-container">
+    <section className="propos container_ppale" id="propoos">
+        <div className="propos-container container_second">
             <div className="titrekely">
                  
                 <p><HandHeart size={15} />Tout savoir sur nous</p>

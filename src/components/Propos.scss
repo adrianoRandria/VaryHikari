@@ -1,36 +1,4 @@
-.propos {
-  position: relative;
-  width: 100%;
-  min-height: 650px;
-  display: flex;
-  flex-direction: column;
-  justify-content: start;
-  align-items: center;
-  overflow: hidden;
-   .propos-container {
-    width: 97%;
-    // height:570px;
-    border-radius: 20px;
-    overflow: hidden;
-    margin-top: 0%;
-    // background-color: red;
-    display: flex;
-    align-items: center;
-    justify-content: start;
-    flex-direction: column;
-    .titrekely{
-        p{
-            font-size: 12px;
-            font-weight: 600;
-            font-family: var(--font-ppale);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            color: rgba(0, 0, 0, 0.603);
-        }
-    }
-    .description p{
+.description p{
         font-size: 12px;
         font-family: var(--font-ppale);
         // color: rgba(0, 0, 0, 0.594);
@@ -40,6 +8,11 @@
         text-align: center;
         color: var(--bleu);
     }
+.propos {
+ 
+   .propos-container {
+    
+    
    }
    .bas{
     display: flex;
@@ -118,8 +91,9 @@
         gap: 20px;
         width: 100%;
         justify-content: center;
-        padding: 30px;
+        padding:30px;
         padding-top: 10px;
+        // padding-bottom: 0px;
         box-sizing: border-box;
         // background-color: gray;
         .basdiv{
