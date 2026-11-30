@@ -44,6 +44,7 @@
                     display: flex;
                     align-items: center;
                     gap: 8px;
+                    line-height: 23px;
                     .linedot{
                         color: var(--bleu);
                        
@@ -63,7 +64,7 @@
             gap: 20px;
             .dg {
                 img{
-                    width: 260px;
+                    width: 290px;
                 }
             }
             .dm{
@@ -93,6 +94,7 @@
         justify-content: center;
         padding:30px;
         padding-top: 10px;
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
         // padding-bottom: 0px;
         box-sizing: border-box;
         // background-color: gray;

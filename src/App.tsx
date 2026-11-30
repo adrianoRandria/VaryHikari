@@ -6,6 +6,7 @@ import Produit from "./components/Produit";
 import Footer from "./components/Footer";
 import Chargement from "./components/Chargement";
 import  Contact  from "./components/Contact";
+import PourquoiNous from "./components/PourquoiNous";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -29,6 +30,7 @@ function App() {
       <Propos />
       <Produit />
       <Contact/>
+      <PourquoiNous/>
       <Footer />
     </main>
   );

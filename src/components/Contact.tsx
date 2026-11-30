@@ -73,7 +73,7 @@ function Contact() {
                 {/* FORMULAIRE */}
                 <form className="contact-form" onSubmit={handleSubmit}>
 
-                    {/* <h3>Nous sommes a votre écoute.</h3> */}
+
                     <p>Ou envoyer un mail manuellement à <a href="#">hagahikari02@gmail.com</a></p>
 
                     <div className="form-row">
