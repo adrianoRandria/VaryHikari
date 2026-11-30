@@ -1,6 +1,122 @@
 .produit{
     .produit-container{
-        height: 400px;
-        
+        // height: 400px;
+        padding-bottom: 30px;
+    }
+}
+.carousel-container {
+    max-width: 1100px;
+    margin: auto;
+  }
+
+  .carousel-stage {
+    height: 440px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .product-card {
+    position: absolute;
+    width: 290px;
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+
+    transition:
+      transform 0.55s ease,
+      opacity 0.55s ease,
+      box-shadow 0.55s ease;
+
+    .product-image {
+      height: 220px;
+      background: #F1EFE8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+
+    .product-info {
+      padding: 20px;
+      text-align: center;
+
+      h3 {
+        color: #254D35;
+        font-size: 20px;
+        margin-bottom: 10px;
+        font-family: var(--fontitre);
+      }
+
+      p {
+        color: #888;
+        font-size: 11px;
+        // line-height: 1.6;
+        min-height: 40px;
+        font-family: var(--font-ppale);
+        font-weight: 600;
+      }
+
+      strong {
+        display: block;
+        color: #C9972C;
+        margin-top: 12px;
+        font-size: 13px;
+        font-family: var(--font-ppale);
+      }
+    }
+  }
+
+  // Produit au milieu
+  .product-card.center {
+    transform: translateX(0) scale(1);
+    z-index: 3;
+    opacity: 1;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.13);
+  }
+
+  // Produit à gauche
+  .product-card.left {
+    transform: translateX(-115%) scale(0.78);
+    z-index: 1;
+    opacity: 0.7;
+  }
+
+  // Produit à droite
+  .product-card.right {
+    transform: translateX(115%) scale(0.78);
+    z-index: 1;
+    opacity: 0.7;
+  }
+
+  .carousel-indicators {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 25px;
+
+    button {
+      width: 9px;
+      height: 9px;
+      border: none;
+      border-radius: 50%;
+      background: #CCC;
+      cursor: pointer;
+      transition: 0.3s;
+
+      &.active {
+        width: 28px;
+        border-radius: 10px;
+        background: #C9972C;
+      }
     }
 }
