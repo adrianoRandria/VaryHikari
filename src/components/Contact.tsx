@@ -1,13 +1,17 @@
 
 import "./Contact.scss";
-import anim from "../assets/illustr.webp"
-import { Phone, Send, UsersCollaboration } from "lucide-react";
-import { useState, type FormEvent } from "react";
-
-
+import {
+  Phone,
+  Send,
+  Users,
+  Mail,
+  MessageCircle,
+  X,
+} from "lucide-react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 
 function Contact() {
-     const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState({
     nom: "",
     email: "",
     telephone: "",
@@ -15,8 +19,24 @@ function Contact() {
     message: "",
   });
 
+  const [contactMode, setContactMode] = useState<"appel" | "whatsapp" | null>(null);
+
+  const emailContact = "varyhikari12@gmail.com";
+
+  // Numéros disponibles pour les appels
+  const numeros = [
+    { numero: "+261 38 67 704 22", lien: "261386770422" },
+    { numero: "+261 33 34 774 16", lien: "261333477416" },
+    { numero: "+261 32 07 940 01", lien: "261320794001" },
+  ];
+
+  // Numéros disponibles sur WhatsApp (sans le 38)
+  const numerosWhatsapp = numeros.filter(
+    (item) => item.lien !== "261386770422"
+  );
+
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     setFormData({
       ...formData,
@@ -27,136 +47,328 @@ function Contact() {
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    console.log("Données du formulaire :", formData);
+    const contenu = `
+Nom : ${formData.nom}
+E-mail : ${formData.email}
+Téléphone : ${formData.telephone}
+Sujet : ${formData.sujet}
 
-    alert("Merci ! Votre message a bien été préparé.");
+Message :
+${formData.message}
+    `;
 
-    setFormData({
-      nom: "",
-      email: "",
-      telephone: "",
-      sujet: "",
-      message: "",
-    });
+    const lien = `mailto:${emailContact}?subject=${encodeURIComponent(
+      formData.sujet
+    )}&body=${encodeURIComponent(contenu)}`;
+
+    window.location.href = lien;
   };
+
   return (
     <section className="contact container_ppale" id="contact">
       <div className="contact-container container_second">
-        {/* <div className="gauchec">
-            <img src={anim} alt="image non disponible" />
+
+        {/* EN-TÊTE */}
+        <div className="contact-header">
+          <div className="titrekely">
+            <Users size={15} />
+            <span>Restons en contact</span>
+          </div>
+
+           <h2>
+            Une question ?
+            <br />
+            <em>Parlons de vos préférences.</em>
+          </h2>
+
+          {/* <p>
+            N'hésitez surtout pas à nous écrire pour obtenir
+            plus d'informations.
+          </p>  */}
         </div>
-        <div className="droitec"> */}
-            <div className="contact-header">
-                <div className="titrekely">
-                    <p><UsersCollaboration size={15} />Restons en contact</p>
+
+        <div className="contact-content">
+
+          {/* INFORMATIONS */}
+          <div className="contact-info">
+
+            <h3>Nous sommes à votre écoute.</h3>
+
+            <p className="info-description">
+              Choisissez le moyen qui vous convient pour
+              échanger avec notre équipe.
+            </p>
+
+            <div className="contact-details">
+
+              {/* TÉLÉPHONE */}
+              <div className="contact-item">
+                <div className="contact-icon">
+                  <Phone size={17} />
                 </div>
-                <div className="description">
-                    <p>Parlons de votre prochain achat.</p>
+
+                <div>
+                  <h4>Téléphone</h4>
+
+                  {numeros.map((item) => (
+                    <p key={item.lien}>{item.numero}</p>
+                  ))}
                 </div>
-                {/* <p className="contp">
-                    Une question, une commande ou une demande particulière ?
-                    Notre équipe est à votre écoute.
-                </p> */}
+              </div>
+
+              {/* EMAIL */}
+              <a
+                href={`mailto:${emailContact}`}
+                className="contact-item"
+              >
+                <div className="contact-icon">
+                  <Mail size={17} />
+                </div>
+
+                <div>
+                  <h4>E-mail</h4>
+                  <p>{emailContact}</p>
+                </div>
+              </a>
+
             </div>
 
-            <div className="contact-content">
-                {/* INFORMATIONS */}
-                <div className="contact-info">
-                    <h3>Nous sommes a votre écoute.</h3>
-                    <p>Une question, une commande ou une demande particulière ?</p>
-                    <div className="direct">
-                        <img src={anim} alt="image indisponible" />
-                        <button className="appeler">Appeler maintenant <Phone size={15}/></button>
-                    </div>
-                </div>
+            {/* BOUTONS DE CONTACT */}
+            <div className="contact-actions">
 
-                {/* FORMULAIRE */}
-                <form className="contact-form" onSubmit={handleSubmit}>
+              <button
+                type="button"
+                className="appeler"
+                onClick={() => setContactMode("appel")}
+              >
+                Appeler maintenant
+                <Phone size={15} />
+              </button>
 
+              <button
+                type="button"
+                className="whatsapp-button"
+                onClick={() => setContactMode("whatsapp")}
+              >
+                WhatsApp
+                <MessageCircle size={16} />
+              </button>
 
-                    <p>Ou envoyer un mail manuellement à <a href="#">hagahikari02@gmail.com</a></p>
-
-                    <div className="form-row">
-                        <div className="form-group">
-                            <label htmlFor="nom">Nom complet *</label>
-                            <input
-                            type="text"
-                            id="nom"
-                            name="nom"
-                            placeholder="Votre nom"
-                            value={formData.nom}
-                            onChange={handleChange}
-                            required
-                            />
-                        </div>
-
-                        <div className="form-group">
-                            <label htmlFor="email">Adresse e-mail *</label>
-                            <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="exemple@email.com"
-                            value={formData.email}
-                            onChange={handleChange}
-                            required
-                            />
-                        </div>
-                    </div>
-
-                    <div className="form-row">
-                    <div className="form-group">
-                        <label htmlFor="telephone">Téléphone</label>
-                        <input
-                        type="tel"
-                        id="telephone"
-                        name="telephone"
-                        placeholder="+261 ..."
-                        value={formData.telephone}
-                        onChange={handleChange}
-                        />
-                    </div>
-
-                    <div className="form-group">
-                        <label htmlFor="sujet">Sujet *</label>
-                        <select
-                        id="sujet"
-                        name="sujet"
-                        value={formData.sujet}
-                        onChange={handleChange}
-                        required
-                        >
-                        <option value="">Choisir un sujet</option>
-                        <option value="Commande">Passer une commande</option>
-                        <option value="Prix">Demande de prix</option>
-                        <option value="Information">Renseignements sur nos produits</option>
-                        <option value="Autre">Autre demande</option>
-                        </select>
-                    </div>
-                    </div>
-
-                    <div className="form-group">
-                    <label htmlFor="message">Votre message *</label>
-                    <textarea
-                        id="message"
-                        name="message"
-                        rows={5}
-                        placeholder="Écrivez votre message ici..."
-                        value={formData.message}
-                        onChange={handleChange}
-                        required
-                    />
-                    </div>
-
-                    <button type="submit" className="contact-submit">
-                    Envoyer le message
-                    <Send size={15} />
-                    </button>
-
-                </form>
-                {/* </div> */}
             </div>
+
+          </div>
+
+          {/* FORMULAIRE */}
+          <form className="contact-form" onSubmit={handleSubmit}>
+
+            <div className="form-heading">
+              <h3>Envoyez-nous un message</h3>
+
+              <p>
+                Remplissez ce formulaire et décrivez-nous
+                votre besoin.
+              </p>
+            </div>
+
+            <div className="form-row">
+
+              <div className="form-group">
+                <label htmlFor="nom">Nom complet *</label>
+
+                <input
+                  type="text"
+                  id="nom"
+                  name="nom"
+                  placeholder="Votre nom"
+                  value={formData.nom}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="email">Adresse e-mail *</label>
+
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  placeholder="exemple@email.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+            </div>
+
+            <div className="form-row">
+
+              <div className="form-group">
+                <label htmlFor="telephone">Téléphone</label>
+
+                <input
+                  type="tel"
+                  id="telephone"
+                  name="telephone"
+                  placeholder="+261 ..."
+                  value={formData.telephone}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="sujet">Sujet *</label>
+
+                <select
+                  id="sujet"
+                  name="sujet"
+                  value={formData.sujet}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">Choisir un sujet</option>
+                  <option value="Commande">Passer une commande</option>
+                  <option value="Demande de prix">Demande de prix</option>
+                  <option value="Information">
+                    Informations sur nos produits
+                  </option>
+                  <option value="Partenariat">
+                    Partenariat professionnel
+                  </option>
+                  <option value="Autre">Autre demande</option>
+                </select>
+              </div>
+
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="message">Votre message *</label>
+
+              <textarea
+                id="message"
+                name="message"
+                rows={5}
+                placeholder="Comment pouvons-nous vous aider ?"
+                value={formData.message}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <button type="submit" className="contact-submit">
+              Envoyer le message
+              <Send size={15} />
+            </button>
+
+            {/* <p className="form-note">
+              * Les champs obligatoires doivent être renseignés.
+            </p> */}
+
+          </form>
+
+        </div>
       </div>
+
+      {/* FENÊTRE DE SÉLECTION DES NUMÉROS */}
+      {contactMode && (
+        <div
+          className="contact-modal-overlay"
+          onClick={() => setContactMode(null)}
+        >
+          <div
+            className="contact-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="contact-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+
+            {/* FERMETURE */}
+            <button
+              type="button"
+              className="modal-close"
+              onClick={() => setContactMode(null)}
+              aria-label="Fermer"
+            >
+              <X size={18} />
+            </button>
+
+            {/* ICÔNE */}
+            <div className="modal-icon">
+              {contactMode === "appel" ? (
+                <Phone size={22} />
+              ) : (
+                <MessageCircle size={22} />
+              )}
+            </div>
+
+            {/* TITRE */}
+            <h3 id="contact-modal-title">
+              {contactMode === "appel"
+                ? "Choisissez un numéro"
+                : "Contacter sur WhatsApp"}
+            </h3>
+
+            <p className="modal-description">
+              {contactMode === "appel"
+                ? "Sélectionnez le numéro que vous souhaitez appeler."
+                : "Sélectionnez le numéro pour démarrer une conversation WhatsApp."}
+            </p>
+
+            {/* LISTE DES NUMÉROS */}
+            <div className="modal-numbers">
+
+              {(contactMode === "appel" ? numeros : numerosWhatsapp).map(
+                (item) => (
+                  <a
+                    key={item.lien}
+                    className="modal-number"
+                    href={
+                      contactMode === "appel"
+                        ? `tel:+${item.lien}`
+                        : `https://wa.me/${item.lien}`
+                    }
+                    target={
+                      contactMode === "whatsapp" ? "_blank" : undefined
+                    }
+                    rel={
+                      contactMode === "whatsapp"
+                        ? "noopener noreferrer"
+                        : undefined
+                    }
+                    onClick={() => setContactMode(null)}
+                  >
+                    <span className="number-icon">
+                      {contactMode === "appel" ? (
+                        <Phone size={16} />
+                      ) : (
+                        <MessageCircle size={16} />
+                      )}
+                    </span>
+
+                    <span>{item.numero}</span>
+
+                    <span className="number-arrow">→</span>
+                  </a>
+                )
+              )}
+
+            </div>
+
+            {/* ANNULER */}
+            <button
+              type="button"
+              className="modal-cancel"
+              onClick={() => setContactMode(null)}
+            >
+              Annuler
+            </button>
+
+          </div>
+        </div>
+      )}
+
     </section>
   );
 }

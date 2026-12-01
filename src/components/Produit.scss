@@ -20,7 +20,8 @@
 
   .product-card {
     position: absolute;
-    width: 290px;
+    width: 260px;
+    // height: 400px;
     background: rgb(255, 255, 255);
     border-radius: 18px;
     overflow: hidden;
@@ -38,12 +39,19 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      // position: relative;
+      // z-index: 20;
       // padding: 15px;
+      box-shadow: 0 10px 10px rgb(245, 235, 226);
 
       img {
         width: 100%;
         height: 100%;
         object-fit: contain;
+        /* Compatibilité Safari / anciens navigateurs */
+        -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+        mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+
       }
        .product-status {
         position: absolute;
@@ -82,17 +90,31 @@
     }
 
     .product-info {
-      padding: 20px;
-      padding-top: 0px;
+      padding: 30px;
+      padding-top: 10px;
+      padding-bottom: 10px;
       text-align: center;
 
-      h3 {
-        color: #254D35;
-        font-size: 20px;
-        margin-bottom: 10px;
-        font-family: var(--fontitre);
+      .hed{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        h3 {
+          color: #254D35;
+          font-size: 20px;
+          margin-bottom: 10px;
+          font-family: var(--fontitre);
+        }
+  
+        strong {
+          display: block;
+          color: #C9972C;
+          margin-top: 12px;
+          font-size: 13px;
+          font-family: var(--font-ppale);
+        }
+        
       }
-
       p {
         color: #888;
         font-size: 11px;
@@ -100,15 +122,9 @@
         min-height: 40px;
         font-family: var(--font-ppale);
         font-weight: 600;
+        text-align: left;
       }
 
-      strong {
-        display: block;
-        color: #C9972C;
-        margin-top: 12px;
-        font-size: 13px;
-        font-family: var(--font-ppale);
-      }
     }
   }
 
@@ -138,7 +154,7 @@
     display: flex;
     justify-content: center;
     gap: 10px;
-    margin-top: 25px;
+    margin-top: 45px;
 
     button {
       width: 9px;
@@ -155,4 +171,520 @@
         background: #C9972C;
       }
     }
+}
+
+
+.produit-header {
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto 15px;
+
+  .titrekely {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 12px;
+
+    // p {
+    //   display: flex;
+    //   align-items: center;
+    //   gap: 8px;
+    //   color: #C9972C;
+    //   font-size: 11px;
+    //   font-weight: 700;
+    //   letter-spacing: 1.5px;
+    // }
+  }
+
+  h2 {
+    color: #254D35;
+    font-family: var(--fontitre);
+    font-size: 24px;
+    margin-bottom: 12px;
+
+    em {
+      color: #C9972C;
+      font-style: normal;
+    }
+  }
+
+  .produit-description {
+    color: #888;
+    font-size: 12px;
+    line-height: 1.8;
+    max-width: 490px;
+    margin: auto;
+  }
+}
+
+// Bouton de commande
+.product-order {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  width: fit-content;
+  margin: 0px auto 20px;
+  padding: 10px 18px;
+
+  background: #254D35;
+  color: white;
+  border-radius: 30px;
+
+  text-decoration: none;
+  font-family: var(--font-ppale);
+  font-size: 11px;
+  font-weight: 600;
+
+  transition: .3s ease;
+
+  &:hover {
+    background: #C9972C;
+    transform: translateY(-2px);
+  }
+}
+
+// Positionnement correct du badge
+.product-card .product-image {
+  position: relative;
+}
+
+// Adaptation mobile
+@media (max-width: 600px) {
+  .produit-header {
+    padding: 0 15px;
+
+    h2 {
+      font-size: 20px;
+    }
+
+    .produit-description {
+      font-size: 11px;
+    }
+  }
+}
+
+/* BOUTON COMMANDER */
+.product-order {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  width: calc(100% - 40px);
+  margin: 5px auto 18px;
+  padding: 11px 15px;
+
+  border: none;
+  border-radius: 30px;
+
+  background: #254D35;
+  color: white;
+
+  font-family: var(--font-ppale);
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: .3s ease;
+
+  &:hover {
+    // background: #C9972C;
+    background: #1a3c27;
+    transform: translateY(-2px);
+  }
+}
+
+/* OVERLAY */
+.commande-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(12, 20, 15, 0.201);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(7px);
+
+  animation: commandeFade .25s ease;
+}
+
+/* FENÊTRE */
+.commande-modal {
+  position: relative;
+
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+
+  overflow-y: auto;
+
+  padding: 30px;
+
+  background: #fff;
+  border-radius: 17px;
+
+  box-shadow: 0 20px 70px rgba(0, 0, 0, .2);
+
+  animation: commandeUp .3s ease;
+
+  scrollbar-width: thin;
+  scrollbar-color: #C9972C #f2f2f2;
+}
+
+/* BOUTON FERMER */
+.commande-close {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+
+  width: 32px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 50%;
+
+  background: #f4f4f0;
+  color: #555;
+
+  cursor: pointer;
+  transition: .25s;
+
+  &:hover {
+    background: #254D35;
+    color: white;
+  }
+}
+
+/* EN-TÊTE */
+.commande-header {
+  text-align: center;
+  margin-bottom: 23px;
+
+  .commande-icon {
+    width: 45px;
+    height: 45px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 12px;
+
+    border-radius: 13px;
+    background: rgba(201, 151, 44, .12);
+    color: #C9972C;
+  }
+
+  > span {
+    color: #C9972C;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  h3 {
+    margin: 7px 0;
+    color: #254D35;
+    font-family: var(--fontitre);
+    font-size: 21px;
+  }
+
+  p {
+    color: #888;
+    font-size: 11px;
+    line-height: 1.7;
+  }
+}
+
+/* PRODUIT SÉLECTIONNÉ */
+.commande-product {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  padding: 12px;
+
+  background: #F7F6F1;
+  border-radius: 11px;
+  margin-bottom: 24px;
+
+  img {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #F1EFE8;
+  }
+
+  .commande-product-info {
+    flex: 1;
+    h4 {
+      color: #254D35;
+      font-size: 13px;
+      margin-bottom: 6px;
+      margin-top: 0;
+    }
+
+    span {
+      color: #C9972C;
+      font-size: 11px;
+      font-weight: 700;
+    }
+  }
+
+  .commande-product-status {
+    max-width: 110px;
+    color: #254D35;
+    font-size: 9px;
+    text-align: right;
+  }
+}
+
+/* FORMULAIRE */
+.commande-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.commande-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: #254D35;
+  font-size: 12px;
+  font-weight: 700;
+
+  padding-bottom: 9px;
+  border-bottom: 1px solid #eeeeea;
+
+  margin-top: 5px;
+
+  svg {
+    color: #C9972C;
+  }
+}
+
+.commande-fields-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.commande-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  label {
+    color: #555;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 11px 12px;
+
+    border: 1px solid #e7e7e2;
+    border-radius: 7px;
+
+    background: #fff;
+    color: #333;
+
+    font-family: var(--font-ppale);
+    font-size: 11px;
+
+    outline: none;
+    transition: .25s;
+
+    &:focus {
+      border-color: #C9972C;
+      box-shadow: 0 0 0 3px rgba(201, 151, 44, .09);
+    }
+
+    &::placeholder {
+      color: #b5b5b5;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 75px;
+  }
+}
+
+/* QUANTITÉ */
+.commande-quantity {
+  position: relative;
+
+  input {
+    padding-right: 45px;
+  }
+
+  span {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+
+    color: #254D35;
+    font-size: 11px;
+    font-weight: 700;
+  }
+}
+
+/* RÉCAPITULATIF DU PRIX */
+.commande-total {
+  padding: 15px;
+
+  background: #F7F6F1;
+  border-radius: 10px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+
+  > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    span {
+      color: #777;
+      font-size: 11px;
+    }
+
+    strong {
+      color: #254D35;
+      font-size: 11px;
+    }
+  }
+
+  .commande-total-final {
+    padding-top: 12px;
+    border-top: 1px solid #e4e2d9;
+
+    span {
+      color: #254D35;
+      font-weight: 700;
+    }
+
+    strong {
+      color: #C9972C;
+      font-size: 17px;
+      font-weight: 700;
+    }
+  }
+
+  small {
+    color: #999;
+    font-size: 9px;
+    line-height: 1.6;
+  }
+}
+
+/* BOUTON FINAL */
+.commande-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  width: 100%;
+  padding: 13px;
+
+  border: none;
+  border-radius: 30px;
+
+  background: #254D35;
+  color: white;
+
+  font-family: var(--font-ppale);
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: .3s;
+
+  &:hover {
+    background: #214731;
+    transform: translateY(-2px);
+  }
+}
+
+.commande-note {
+  color: #999;
+  font-size: 9px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ANIMATIONS */
+@keyframes commandeFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes commandeUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* MOBILE */
+@media (max-width: 550px) {
+  .commande-overlay {
+    padding: 10px;
+    align-items: center;
+  }
+
+  .commande-modal {
+    padding: 25px 17px;
+    max-height: 94vh;
+    border-radius: 13px;
+  }
+
+  .commande-fields-row {
+    grid-template-columns: 1fr;
+  }
+
+  .commande-product {
+    .commande-product-status {
+      display: none;
+    }
+  }
+}
+
+.commande-modal {
+  font-family: var(--font-ppale);
+
+  h3,
+  h4,
+  p,
+  span,
+  label,
+  strong,
+  small,
+  button {
+    font-family: var(--font-ppale);
+  }
 }

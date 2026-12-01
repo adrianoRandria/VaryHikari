@@ -1,17 +1,7 @@
 
 .pourquoi-nous {
-//   padding: 110px 8%;
-padding-top: 30px;
-padding-bottom: 30px;
-//   background-color: #254D35;
-// background: linear-gradient(
-//   0deg,
-//   transparent 0%,
-//   rgba(104, 202, 143, 0.15) 20%,
-//   #68ca8f 50%,
-//   rgba(104, 202, 143, 0.15) 80%,
-//   transparent 100%
-// );
+  padding-top: 30px;
+  padding-bottom: 30px;
   color: white;
   font-family: var(--font-ppale);
 
@@ -20,21 +10,21 @@ padding-bottom: 30px;
     margin: 0 auto 35px;
     text-align: center;
 
-    .prq{
-         font-size: 12px;
-        font-weight: 600;
-        font-family: var(--font-ppale);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        color: rgba(0, 0, 0, 0.603);
-    }
-    span {
+    .prq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       color: var(--dore);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: var(--font-ppale);
+
+      span {
+        width: 20px;
+        height: 1px;
+        background: var(--dore);
+      }
     }
 
     h2 {
@@ -51,8 +41,8 @@ padding-bottom: 30px;
       }
     }
 
-    p {
-      color: #00000071;
+    .pourquoi-intro {
+      color: rgba(0, 0, 0, 0.55);
       font-size: 11px;
       line-height: 1.9;
       max-width: 600px;
@@ -70,61 +60,67 @@ padding-bottom: 30px;
   }
 
   .avantage-card {
-    padding: 20px 20px;
+    padding: 20px;
     border: 1px solid rgba(0, 0, 0, 0.13);
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.04);
     transition: 0.35s ease;
 
     &:hover {
-      transform: translateY(-8px);
+      transform: translateY(-6px);
       background: rgba(255, 255, 255, 0.09);
-      border-color: #D5B66B;
+      border-color: var(--dore);
+      box-shadow: 0 10px 25px rgba(41, 24, 96, 0.06);
     }
 
     .avantage-icon {
       width: 45px;
       height: 45px;
       border-radius: 12px;
-      background: rgba(213, 182, 107, 0.13);
+      background: rgba(201, 151, 44, 0.13);
       color: var(--dore);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 25px;
+      margin-bottom: 22px;
     }
 
     h3 {
-      color:var(--bleu);
+      color: var(--bleu);
       font-size: 14px;
+      line-height: 1.5;
       margin-bottom: 10px;
+      font-weight: 650;
     }
 
     p {
-      color: #0000004c;
+      color: rgba(0, 0, 0, 0.55);
       font-size: 11px;
       line-height: 1.9;
       font-weight: 600;
     }
-  }
 
-  .pourquoi-signature {
-    text-align: center;
-    margin-top: 60px;
+    .mentions-admin {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 15px;
 
-    span {
-      color: #D5B66B;
-      font-weight: 700;
-      font-size: 12px;
-      letter-spacing: 1px;
-    }
+      span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 8px;
+        border-radius: 6px;
+        background: rgba(37, 77, 53, 0.08);
+        color: #254D35;
+        font-size: 10px;
+        font-weight: 700;
 
-    p {
-      color: rgba(0, 0, 0, 0.594);
-      font-size: 12px;
-      font-style: italic;
-      margin-top: 10px;
-      font-family: var(--font-ppale);
+        svg {
+          color: #254D35;
+        }
+      }
     }
   }
 }
@@ -139,10 +135,12 @@ padding-bottom: 30px;
 
 @media (max-width: 550px) {
   .pourquoi-nous {
-    padding: 75px 6%;
+    padding: 55px 6%;
 
-    .pourquoi-header h2 {
-      font-size: 30px;
+    .pourquoi-header {
+      h2 {
+        font-size: 20px;
+      }
     }
 
     .avantages-grid {
