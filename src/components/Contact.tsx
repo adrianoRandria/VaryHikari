@@ -1,5 +1,6 @@
 
 import "./Contact.scss";
+
 import {
   Phone,
   Send,
@@ -8,9 +9,20 @@ import {
   MessageCircle,
   X,
 } from "lucide-react";
-import { useState, type ChangeEvent, type FormEvent } from "react";
+
+import emailjs from "@emailjs/browser";
+
+import {
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+
+import useScrollReveal from "../hooks/useScrollReveal";
 
 function Contact() {
+  const revealRef = useScrollReveal<HTMLElement>();
+
   const [formData, setFormData] = useState({
     nom: "",
     email: "",
@@ -19,9 +31,22 @@ function Contact() {
     message: "",
   });
 
-  const [contactMode, setContactMode] = useState<"appel" | "whatsapp" | null>(null);
+  const [contactMode, setContactMode] = useState<
+    "appel" | "whatsapp" | null
+  >(null);
 
-  const emailContact = "varyhikari12@gmail.com";
+  const [isSending, setIsSending] = useState(false);
+
+  const [messageStatus, setMessageStatus] = useState<
+    "success" | "error" | null
+  >(null);
+
+  const emailContact = "hagahikari12@gmail.com";
+
+  // Configuration EmailJS
+  const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+  const templateId = import.meta.env.VITE_EMAILJS_CONTACT_TEMPLATE_ID;
+  const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
   // Numéros disponibles pour les appels
   const numeros = [
@@ -35,66 +60,123 @@ function Contact() {
     (item) => item.lien !== "261386770422"
   );
 
+  // Vérification des champs obligatoires
+  const formulaireValide =
+    formData.nom.trim().length >= 2 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()) &&
+    formData.sujet.trim() !== "" &&
+    formData.message.trim().length >= 5;
+
+  // Gestion des changements dans le formulaire
   const handleChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
   ) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
+
+    if (messageStatus) {
+      setMessageStatus(null);
+    }
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  // ENVOI DU MESSAGE AVEC EMAILJS
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const contenu = `
-Nom : ${formData.nom}
-E-mail : ${formData.email}
-Téléphone : ${formData.telephone}
-Sujet : ${formData.sujet}
+    // Vérifications avant l'envoi
+    if (!formulaireValide || isSending) return;
 
-Message :
-${formData.message}
-    `;
+    if (!serviceId || !templateId || !publicKey) {
+      console.error("Configuration EmailJS incomplète.");
+      setMessageStatus("error");
+      return;
+    }
 
-    const lien = `mailto:${emailContact}?subject=${encodeURIComponent(
-      formData.sujet
-    )}&body=${encodeURIComponent(contenu)}`;
+    setIsSending(true);
+    setMessageStatus(null);
 
-    window.location.href = lien;
+    const templateParams = {
+      to_email: emailContact,
+      customer_name: formData.nom.trim(),
+      customer_email: formData.email.trim(),
+      customer_phone: formData.telephone.trim() || "Non renseigné",
+      subject: formData.sujet,
+      message: formData.message.trim(),
+    };
+
+    try {
+      await emailjs.send(
+        serviceId,
+        templateId,
+        templateParams,
+        {
+          publicKey: publicKey,
+        }
+      );
+
+      setMessageStatus("success");
+
+      // Réinitialisation du formulaire après succès
+      setFormData({
+        nom: "",
+        email: "",
+        telephone: "",
+        sujet: "",
+        message: "",
+      });
+
+    } catch (error) {
+      console.error("Erreur lors de l'envoi du message :", error);
+      setMessageStatus("error");
+
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
-    <section className="contact container_ppale" id="contact">
+    <section
+      className="contact container_ppale"
+      id="contact"
+      ref={revealRef}
+    >
       <div className="contact-container container_second">
 
         {/* EN-TÊTE */}
         <div className="contact-header">
-          <div className="titrekely">
+
+          <div className="titrekely" >
             <Users size={15} />
             <span>Restons en contact</span>
           </div>
 
-           <h2>
+          <h2 data-reveal="up" data-delay="100">
             Une question ?
             <br />
             <em>Parlons de vos préférences.</em>
           </h2>
 
-          {/* <p>
-            N'hésitez surtout pas à nous écrire pour obtenir
-            plus d'informations.
-          </p>  */}
         </div>
 
         <div className="contact-content">
 
           {/* INFORMATIONS */}
-          <div className="contact-info">
+          <div
+            className="contact-info"
+            data-reveal="left"
+          >
 
             <h3>Nous sommes à votre écoute.</h3>
 
-            <p className="info-description">
+            <p
+              className="info-description"
+              data-reveal="up"
+              data-delay="100"
+            >
               Choisissez le moyen qui vous convient pour
               échanger avec notre équipe.
             </p>
@@ -102,7 +184,11 @@ ${formData.message}
             <div className="contact-details">
 
               {/* TÉLÉPHONE */}
-              <div className="contact-item">
+              <div
+                className="contact-item"
+                data-reveal="up"
+                data-delay="150"
+              >
                 <div className="contact-icon">
                   <Phone size={17} />
                 </div>
@@ -120,6 +206,8 @@ ${formData.message}
               <a
                 href={`mailto:${emailContact}`}
                 className="contact-item"
+                data-reveal="up"
+                data-delay="250"
               >
                 <div className="contact-icon">
                   <Mail size={17} />
@@ -134,7 +222,11 @@ ${formData.message}
             </div>
 
             {/* BOUTONS DE CONTACT */}
-            <div className="contact-actions">
+            <div
+              className="contact-actions"
+              data-reveal="up"
+              data-delay="300"
+            >
 
               <button
                 type="button"
@@ -159,7 +251,11 @@ ${formData.message}
           </div>
 
           {/* FORMULAIRE */}
-          <form className="contact-form" onSubmit={handleSubmit}>
+          <form
+            className="contact-form"
+            onSubmit={handleSubmit}
+            data-reveal="right"
+          >
 
             <div className="form-heading">
               <h3>Envoyez-nous un message</h3>
@@ -183,6 +279,8 @@ ${formData.message}
                   value={formData.nom}
                   onChange={handleChange}
                   required
+                  minLength={2}
+                  disabled={isSending}
                 />
               </div>
 
@@ -197,6 +295,7 @@ ${formData.message}
                   value={formData.email}
                   onChange={handleChange}
                   required
+                  disabled={isSending}
                 />
               </div>
 
@@ -214,6 +313,7 @@ ${formData.message}
                   placeholder="+261 ..."
                   value={formData.telephone}
                   onChange={handleChange}
+                  disabled={isSending}
                 />
               </div>
 
@@ -226,17 +326,29 @@ ${formData.message}
                   value={formData.sujet}
                   onChange={handleChange}
                   required
+                  disabled={isSending}
                 >
                   <option value="">Choisir un sujet</option>
-                  <option value="Commande">Passer une commande</option>
-                  <option value="Demande de prix">Demande de prix</option>
+
+                  <option value="Commande">
+                    Passer une commande
+                  </option>
+
+                  <option value="Demande de prix">
+                    Demande de prix
+                  </option>
+
                   <option value="Information">
                     Informations sur nos produits
                   </option>
+
                   <option value="Partenariat">
                     Partenariat professionnel
                   </option>
-                  <option value="Autre">Autre demande</option>
+
+                  <option value="Autre">
+                    Autre demande
+                  </option>
                 </select>
               </div>
 
@@ -253,17 +365,42 @@ ${formData.message}
                 value={formData.message}
                 onChange={handleChange}
                 required
+                minLength={5}
+                disabled={isSending}
               />
             </div>
 
-            <button type="submit" className="contact-submit">
-              Envoyer le message
-              <Send size={15} />
-            </button>
+            {/* MESSAGE DE CONFIRMATION OU D'ERREUR */}
+            {messageStatus === "success" && (
+              <p className="contact-success" role="status">
+                <Mail size={14} />
+                Votre message a bien été envoyé. Merci de nous avoir contactés !
+              </p>
+            )}
 
-            {/* <p className="form-note">
-              * Les champs obligatoires doivent être renseignés.
-            </p> */}
+            {messageStatus === "error" && (
+              <p className="contact-error" role="alert">
+                Une erreur est survenue. Vérifiez votre connexion
+                et réessayez.
+              </p>
+            )}
+
+            {/* BOUTON D'ENVOI */}
+            <button
+              type="submit"
+              className="contact-submit"
+              disabled={!formulaireValide || isSending}
+            >
+              {isSending
+                ? "Envoi en cours..."
+                : "Envoyer le message"}
+
+              {isSending ? (
+                <span className="send-loader"></span>
+              ) : (
+                <Send size={15} />
+              )}
+            </button>
 
           </form>
 
@@ -319,40 +456,43 @@ ${formData.message}
             {/* LISTE DES NUMÉROS */}
             <div className="modal-numbers">
 
-              {(contactMode === "appel" ? numeros : numerosWhatsapp).map(
-                (item) => (
-                  <a
-                    key={item.lien}
-                    className="modal-number"
-                    href={
-                      contactMode === "appel"
-                        ? `tel:+${item.lien}`
-                        : `https://wa.me/${item.lien}`
-                    }
-                    target={
-                      contactMode === "whatsapp" ? "_blank" : undefined
-                    }
-                    rel={
-                      contactMode === "whatsapp"
-                        ? "noopener noreferrer"
-                        : undefined
-                    }
-                    onClick={() => setContactMode(null)}
-                  >
-                    <span className="number-icon">
-                      {contactMode === "appel" ? (
-                        <Phone size={16} />
-                      ) : (
-                        <MessageCircle size={16} />
-                      )}
-                    </span>
+              {(contactMode === "appel"
+                ? numeros
+                : numerosWhatsapp
+              ).map((item) => (
+                <a
+                  key={item.lien}
+                  className="modal-number"
+                  href={
+                    contactMode === "appel"
+                      ? `tel:+${item.lien}`
+                      : `https://wa.me/${item.lien}`
+                  }
+                  target={
+                    contactMode === "whatsapp"
+                      ? "_blank"
+                      : undefined
+                  }
+                  rel={
+                    contactMode === "whatsapp"
+                      ? "noopener noreferrer"
+                      : undefined
+                  }
+                  onClick={() => setContactMode(null)}
+                >
+                  <span className="number-icon">
+                    {contactMode === "appel" ? (
+                      <Phone size={16} />
+                    ) : (
+                      <MessageCircle size={16} />
+                    )}
+                  </span>
 
-                    <span>{item.numero}</span>
+                  <span>{item.numero}</span>
 
-                    <span className="number-arrow">→</span>
-                  </a>
-                )
-              )}
+                  <span className="number-arrow">→</span>
+                </a>
+              ))}
 
             </div>
 

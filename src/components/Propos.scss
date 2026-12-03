@@ -1,129 +1,406 @@
-.description p{
-        font-size: 12px;
-        font-family: var(--font-ppale);
-        // color: rgba(0, 0, 0, 0.594);
-        font-weight: 600;
-        text-transform: uppercase;
-        line-height: 30px;
-        text-align: center;
-        color: var(--bleu);
-    }
-.propos {
+
+.description p {
+  font-size: 12px;
+  font-family: var(--font-ppale);
+  font-weight: 600;
+  text-transform: uppercase;
+  line-height: 30px;
+  text-align: center;
+  color: var(--bleu);
  
-   .propos-container {
-    
-    
-   }
-   .bas{
+}
+
+.propos {
+  width: 100%;
+
+  .propos-container {
+    width: 100%;
+  }
+
+  /* =================================
+     HISTOIRE ET GALERIE
+  ================================= */
+
+  .bas {
     display: flex;
     width: 100%;
-        .gauche{
-            width: 50%;
-            // background-color: red;
-            box-sizing: border-box;
-            padding: 10px 10px;
-            padding-left: 50px;
+    align-items: center;
 
-            h3{
-                font-size: 12px;
-                font-family: var(--fontitre);
-                display: flex;
-                align-items: center;
-                gap: 5px;
-                margin-top: 20px;
-                color: var(--dore);
-            }
-            .desc{
-                margin-left: 20px;
-                p{
-                    font-size: 12px;
-                    font-family: var(--font-ppale);
-                    margin: -3px;
-                    font-weight: 600;
-                    color: rgba(0, 0, 0, 0.553);
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    line-height: 23px;
-                    .linedot{
-                        color: var(--bleu);
-                       
-                    }
-                };
-            }
-        }
-        .droite{
-            width: 50%;
-            // background-color: blue;
-            display: flex;
-            align-items: center;
-            justify-content: end;
-            box-sizing: border-box;
-            padding: 10px 10px;
-            padding-right: 50px;
-            gap: 20px;
-            .dg {
-                img{
-                    width: 290px;
-                }
-            }
-            .dm{
-                img{
-                    width: 22px;
-                }
-            }
-            .dd{
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                overflow: hidden;
-                gap: 10px;
-                img{
-                border-radius: 10px;
-                    width: 200px;
-                }
-            }
-            
-        }
-   }
-   .tresbas{
+    .gauche {
+      width: 50%;
+      box-sizing: border-box;
+      padding: 10px 10px 10px 50px;
+
+      h3 {
+        font-size: 12px;
+        font-family: var(--fontitre);
         display: flex;
         align-items: center;
-        gap: 20px;
+        gap: 5px;
+        margin-top: 20px;
+        color: var(--dore);
+      }
+
+      .desc {
+        margin-left: 20px;
+
+        p {
+          font-size: 12px;
+          font-family: var(--font-ppale);
+          margin: -3px;
+          font-weight: 600;
+          color: rgba(0, 0, 0, 0.553);
+          display: flex;
+          align-items: flex-start;
+          gap: 8px;
+          line-height: 23px;
+
+          .linedot {
+            color: var(--bleu);
+            flex-shrink: 0;
+            margin-top: 5px;
+          }
+        }
+      }
+    }
+
+    .droite {
+      width: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      box-sizing: border-box;
+      padding: 10px 50px 10px 10px;
+      gap: 20px;
+
+      .dg {
+        img {
+          width: 290px;
+          max-width: 100%;
+          height: auto;
+          display: block;
+        }
+      }
+
+      .dm {
+        img {
+          width: 22px;
+          height: auto;
+          display: block;
+        }
+      }
+
+      .dd {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow: hidden;
+        gap: 10px;
+
+        img {
+          border-radius: 10px;
+          width: 200px;
+          max-width: 100%;
+          height: auto;
+          display: block;
+        }
+      }
+    }
+  }
+
+  /* =================================
+     ÉTAPES DE PRODUCTION
+  ================================= */
+
+  .tresbas {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    justify-content: center;
+    padding: 30px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    box-sizing: border-box;
+
+    .basdiv {
+      border-radius: 20px;
+      padding: 10px 20px;
+      box-sizing: border-box;
+      font-family: var(--font-ppale);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+
+      h4 {
+        margin: 0 0 5px;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        gap: 5px;
+        color: var(--bleu);
+        text-align: center;
+      }
+
+      p {
+        font-size: 11px;
+        margin: 0 0 5px;
+        color: rgba(0, 0, 0, 0.539);
+        text-align: center;
+      }
+    }
+  }
+}
+
+/* =================================
+   TABLETTE
+================================= */
+
+@media screen and (max-width: 1024px) {
+  .propos {
+    .bas {
+      .gauche {
+        padding-left: 25px;
+        padding-right: 15px;
+
+        .desc {
+          margin-left: 10px;
+
+          p {
+            font-size: 11px;
+            line-height: 21px;
+          }
+        }
+      }
+
+      .droite {
+        padding-right: 25px;
+        gap: 12px;
+
+        .dg img {
+          width: 230px;
+        }
+
+        .dd img {
+          width: 155px;
+        }
+      }
+    }
+
+    .tresbas {
+      gap: 10px;
+      padding: 25px 15px 15px;
+
+      .basdiv {
+        flex: 1;
+        padding: 10px;
+
+        p {
+          font-size: 10px;
+          line-height: 1.6;
+        }
+      }
+    }
+  }
+}
+
+/* =================================
+   MOBILE
+================================= */
+
+@media screen and (max-width: 768px) {
+  .description p {
+    font-size: 11px;
+    line-height: 23px;
+    padding: 0 10px;
+  }
+
+  .propos {
+    .bas {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 25px;
+
+      .gauche {
+        width: 100%;
+        padding: 10px 15px;
+
+        h3 {
+          font-size: 13px;
+          margin-top: 15px;
+        }
+
+        .desc {
+          margin-left: 15px;
+
+          p {
+            font-size: 11px;
+            line-height: 22px;
+            margin: 8px 0;
+            gap: 8px;
+          }
+        }
+      }
+
+      .droite {
         width: 100%;
         justify-content: center;
-        padding:30px;
-        padding-top: 10px;
-        border-top: 1px solid rgba(0, 0, 0, 0.1);
-        // padding-bottom: 0px;
-        box-sizing: border-box;
-        // background-color: gray;
-        .basdiv{
-            // background-color: blue;
-            border-radius: 20px;
-            padding: 10px 20px;
-            box-sizing: border-box;
-            font-family: var(--font-ppale);
+        padding: 10px 15px;
+        gap: 12px;
+
+        .dg {
+          flex: 1;
             display: flex;
-            flex-direction: column;
-            justify-content: center;
             align-items: center;
-            h4{
-                margin: 0;
-                font-size: 13px;
-                display: flex;
-                align-items: center;
-                flex-direction: column;
-                gap: 5px;
-                margin-bottom: 5px;
-                color: var(--bleu);
-            }
-            p{
-                font-size: 11px;
-                margin: 0;
-                margin-bottom: 5px;
-                color: rgba(0, 0, 0, 0.539);
-            }
+            justify-content: center;
+          img {
+            width: 100%;
+            // scale: 1.;
+            // max-height: 230px;
+            object-fit: cover;
+            border-radius: 10px;
+          }
         }
-   }
+
+        .dm {
+          display: none;
+        }
+
+        .dd {
+          flex: 1;
+          gap: 12px;
+        //   height: 120px;
+
+          img {
+            width: 100%;
+            // height: 50%;
+            object-fit: cover;
+          }
+        }
+      }
+    }
+
+    .tresbas {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px;
+      padding: 25px 12px;
+      margin-top: 20px;
+
+      .basdiv {
+        min-width: 0;
+        padding: 15px 8px;
+        border-radius: 14px;
+        background-color: rgba(41, 24, 96, 0.035);
+
+        h4 {
+          font-size: 12px;
+        }
+
+        p {
+          font-size: 10px;
+          line-height: 1.6;
+        }
+      }
+    }
+  }
+}
+
+/* =================================
+   PETITS TÉLÉPHONES
+================================= */
+
+@media screen and (max-width: 480px) {
+  .description p {
+    font-size: 10px;
+    line-height: 21px;
+  }
+
+  .propos {
+    .bas {
+      gap: 15px;
+
+      .gauche {
+        padding: 5px 10px;
+
+        h3 {
+          font-size: 12px;
+        }
+
+        .desc {
+          margin-left: 12px;
+
+          p {
+            font-size: 10px;
+            line-height: 21px;
+          }
+        }
+      }
+
+      .droite {
+        padding: 5px 10px;
+        gap: 8px;
+
+        .dg img {
+          height: 190px;
+        }
+
+        .dd {
+          gap: 8px;
+
+          img {
+            height: 90px;
+          }
+        }
+      }
+    }
+
+    .tresbas {
+      gap: 10px;
+      padding: 20px 5px;
+
+      .basdiv {
+        padding: 12px 6px;
+
+        h4 {
+          font-size: 11px;
+        }
+
+        p {
+          font-size: 9px;
+        }
+      }
+    }
+  }
+}
+
+/* =================================
+   TRÈS PETITS TÉLÉPHONES
+================================= */
+
+@media screen and (max-width: 360px) {
+  .propos {
+    .bas {
+      .droite {
+        .dg img {
+          height: 165px;
+        }
+
+        .dd img {
+          height: 78px;
+        }
+      }
+    }
+
+    .tresbas {
+      grid-template-columns: 1fr;
+      gap: 8px;
+
+      .basdiv {
+        padding: 12px;
+      }
+    }
+  }
 }

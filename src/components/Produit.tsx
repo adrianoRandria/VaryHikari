@@ -4,22 +4,36 @@ import {
   Wheat,
   X,
   User,
-  Phone,
-  Mail,
   MapPin,
   ShoppingBag,
   Scale,
   Check,
 } from "lucide-react";
 
+import emailjs from "@emailjs/browser";
 import "./Produit.scss";
-import { useState, type FormEvent } from "react";
+
+import {
+  useState,
+  useRef,
+  type FormEvent,
+  type ChangeEvent,
+  type TouchEvent,
+} from "react";
 
 import fy from "../assets/fy.webp";
 import japo from "../assets/japo.webp";
 import basma from "../assets/basma.webp";
 
+import useScrollReveal from "../hooks/useScrollReveal";
+
 function Produit() {
+  const revealRef = useScrollReveal<HTMLElement>();
+
+  const [isSending, setIsSending] = useState(false);
+  const [commandeEnvoyee, setCommandeEnvoyee] = useState(false);
+
+  // Liste des produits
   const products = [
     {
       id: 1,
@@ -53,7 +67,59 @@ function Produit() {
     },
   ];
 
+  // Carrousel
   const [activeIndex, setActiveIndex] = useState(1);
+
+  // Gestion du glissement tactile
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const lastSwipeTimeRef = useRef(0);
+
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length !== 1) return;
+
+    const touch = e.touches[0];
+
+    touchStartRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+    };
+  };
+
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    if (!touchStartRef.current) return;
+
+    const touch = e.changedTouches[0];
+
+    if (!touch) {
+      touchStartRef.current = null;
+      return;
+    }
+
+    const deltaX = touch.clientX - touchStartRef.current.x;
+    const deltaY = touch.clientY - touchStartRef.current.y;
+
+    // Détecter uniquement les glissements horizontaux
+    if (
+      Math.abs(deltaX) > 50 &&
+      Math.abs(deltaX) > Math.abs(deltaY) * 1.2
+    ) {
+      lastSwipeTimeRef.current = Date.now();
+
+      if (deltaX < 0) {
+        // Glissement vers la gauche : produit suivant
+        setActiveIndex((current) =>
+          (current + 1) % products.length
+        );
+      } else {
+        // Glissement vers la droite : produit précédent
+        setActiveIndex((current) =>
+          (current - 1 + products.length) % products.length
+        );
+      }
+    }
+
+    touchStartRef.current = null;
+  };
 
   // Produit sélectionné pour la commande
   const [selectedProduct, setSelectedProduct] =
@@ -70,21 +136,34 @@ function Produit() {
     message: "",
   });
 
-  const emailContact = "varyhikari12@gmail.com";
+  // Adresse de réception des commandes
+  const emailContact = "hagahikari12@gmail.com";
 
+  // Vérification des informations obligatoires
+  const formulaireValide =
+    formData.nom.trim().length >= 2 &&
+    formData.telephone.replace(/\D/g, "").length >= 7 &&
+    formData.ville.trim().length >= 2 &&
+    formData.adresse.trim().length >= 4 &&
+    Number.isInteger(formData.quantite) &&
+    formData.quantite >= 1 &&
+    (!formData.email.trim() ||
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email));
+
+  // Déterminer la position des cartes
   const getPosition = (index: number) => {
     const difference =
       (index - activeIndex + products.length) % products.length;
 
     if (difference === 0) return "center";
     if (difference === 1) return "right";
+
     return "left";
   };
 
   // Ouvrir la fenêtre de commande
-  const ouvrirCommande = (
-    product: (typeof products)[number]
-  ) => {
+  const ouvrirCommande = (product: (typeof products)[number]) => {
+    setCommandeEnvoyee(false);
     setSelectedProduct(product);
 
     setFormData({
@@ -100,20 +179,24 @@ function Produit() {
 
   // Fermer la fenêtre
   const fermerCommande = () => {
+    if (isSending) return;
     setSelectedProduct(null);
   };
 
-  // Modifier les champs
+  // Modifier les champs du formulaire
   const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement
-    >
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
 
     setFormData((prev) => ({
       ...prev,
-      [name]: name === "quantite" ? Math.max(1, Number(value)) : value,
+      [name]:
+        name === "quantite"
+          ? value === ""
+            ? 0
+            : Number(value)
+          : value,
     }));
   };
 
@@ -122,51 +205,84 @@ function Produit() {
     ? selectedProduct.price * formData.quantite
     : 0;
 
+  // Formater les prix
   const formatPrix = (prix: number) =>
     new Intl.NumberFormat("fr-FR").format(prix) + " Ar";
 
-  // Envoyer la demande de commande
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  // Envoyer la demande de commande avec EmailJS
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!selectedProduct) return;
+    if (!selectedProduct || !formulaireValide || isSending) return;
 
-    const contenu = `
-NOUVELLE DEMANDE DE COMMANDE - VARY HIKARI
+    // Identifiants EmailJS
+    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-PRODUIT : ${selectedProduct.name}
-PRIX UNITAIRE : ${formatPrix(selectedProduct.price)} / kg
-QUANTITÉ : ${formData.quantite} kg
-TOTAL : ${formatPrix(prixTotal)}
+    // Vérifier la configuration
+    if (!serviceId || !templateId || !publicKey) {
+      alert(
+        "La configuration de l'envoi des e-mails est incomplète."
+      );
+      return;
+    }
 
-INFORMATIONS DU CLIENT
+    // Informations transmises à EmailJS
+    const templateParams = {
+      to_email: emailContact,
 
-Nom : ${formData.nom}
-Téléphone : ${formData.telephone}
-E-mail : ${formData.email}
+      product_name: selectedProduct.name,
+      product_price: formatPrix(selectedProduct.price) + " / kg",
+      quantity: formData.quantite,
+      total_price: formatPrix(prixTotal),
 
-VILLE : ${formData.ville}
-ADRESSE DE LIVRAISON : ${formData.adresse}
+      customer_name: formData.nom,
+      customer_phone: formData.telephone,
+      customer_email: formData.email || "Non renseigné",
 
-MESSAGE :
-${formData.message || "Aucune précision supplémentaire."}
-    `;
+      customer_city: formData.ville,
+      delivery_address: formData.adresse,
 
-    const sujet = `Commande de ${selectedProduct.name} - Vary Hikari`;
+      customer_message:
+        formData.message || "Aucune précision supplémentaire.",
+    };
 
-    const lien = `mailto:${emailContact}?subject=${encodeURIComponent(
-      sujet
-    )}&body=${encodeURIComponent(contenu)}`;
+    try {
+      setIsSending(true);
 
-    window.location.href = lien;
+      await emailjs.send(
+        serviceId,
+        templateId,
+        templateParams,
+        { publicKey }
+      );
+
+      // Afficher la fenêtre de confirmation
+      setCommandeEnvoyee(true);
+
+    } catch (error) {
+      console.error("Erreur EmailJS :", error);
+
+      alert(
+        "Une erreur est survenue lors de l'envoi. Veuillez réessayer."
+      );
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
-    <section className="produit container_ppale" id="produit">
+    <section
+      className="produit container_ppale"
+      id="produits"
+      ref={revealRef}
+    >
       <div className="produit-container container_second">
 
         {/* EN-TÊTE */}
         <div className="produit-header">
+
           <div className="titrekely">
             <p>
               <Wheat size={15} />
@@ -174,17 +290,32 @@ ${formData.message || "Aucune précision supplémentaire."}
             </p>
           </div>
 
-          <p className="produit-description">
+          <p
+            className="produit-description"
+            data-reveal="up"
+            data-delay="120"
+          >
             Des variétés soigneusement sélectionnées pour leur qualité,
             leur goût et leur authenticité. Trouvez le riz qui correspond
             à vos envies.
           </p>
+
         </div>
 
         {/* CARROUSEL */}
-        <div className="carousel-container">
-          <div className="carousel-stage">
-
+        <div
+          className="carousel-container"
+          data-reveal="zoom"
+          data-delay="180"
+        >
+          <div
+            className="carousel-stage"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={() => {
+              touchStartRef.current = null;
+            }}
+          >
             {products.map((product, index) => {
               const position = getPosition(index);
 
@@ -192,15 +323,22 @@ ${formData.message || "Aucune précision supplémentaire."}
                 <div
                   key={product.id}
                   className={`product-card ${position}`}
-                  onClick={() => setActiveIndex(index)}
+                  onClick={() => {
+                    if (Date.now() - lastSwipeTimeRef.current < 500) return;
+                    setActiveIndex(index);
+                  }}
                 >
                   <div className="product-image">
-
-                    <span className={`product-status ${product.statusType}`}>
+                    <span
+                      className={`product-status ${product.statusType}`}
+                    >
                       {product.status}
                     </span>
 
-                    <img src={product.image} alt={product.name} />
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                    />
                   </div>
 
                   <div className="product-info">
@@ -221,21 +359,26 @@ ${formData.message || "Aucune précision supplémentaire."}
                     className="product-order"
                     onClick={(e) => {
                       e.stopPropagation();
+
+                      if (Date.now() - lastSwipeTimeRef.current < 500) return;
+
                       ouvrirCommande(product);
                     }}
                   >
                     Commander ce produit
                     <ArrowRight size={14} />
                   </button>
-
                 </div>
               );
             })}
-
           </div>
 
           {/* INDICATEURS */}
-          <div className="carousel-indicators">
+          <div
+            className="carousel-indicators"
+            data-reveal="up"
+            data-delay="300"
+          >
             {products.map((product, index) => (
               <button
                 key={product.id}
@@ -262,235 +405,297 @@ ${formData.message || "Aucune précision supplémentaire."}
             onClick={(e) => e.stopPropagation()}
           >
 
-            {/* FERMETURE */}
+            {/* BOUTON FERMER */}
             <button
               type="button"
               className="commande-close"
               onClick={fermerCommande}
               aria-label="Fermer"
+              disabled={isSending}
             >
               <X size={19} />
             </button>
 
-            {/* EN-TÊTE DE LA FENÊTRE */}
-            <div className="commande-header">
-              <div className="commande-icon">
-                <ShoppingBag size={21} />
-              </div>
+            {/* CONFIRMATION OU FORMULAIRE */}
+            {commandeEnvoyee ? (
 
-              <span>VARY HIKARI</span>
+              /* MESSAGE DE CONFIRMATION */
+              <div className="commande-success">
+                <div className="commande-success-icon">
+                  <Check size={27} />
+                </div>
 
-              <h3 id="commande-title">
-                Votre commande
-              </h3>
-
-              <p>
-                Complétez les informations ci-dessous pour
-                effectuer votre demande.
-              </p>
-            </div>
-
-            {/* RÉCAPITULATIF PRODUIT */}
-            <div className="commande-product">
-              <img
-                src={selectedProduct.image}
-                alt={selectedProduct.name}
-              />
-
-              <div className="commande-product-info">
-                <h4>{selectedProduct.name}</h4>
-
-                <span>
-                  {formatPrix(selectedProduct.price)} / kg
+                <span className="commande-success-label">
+                  VARY HIKARI
                 </span>
+
+                <h3>Commande envoyée !</h3>
+
+                <p>
+                  Votre demande de commande a bien été transmise
+                  à notre équipe.
+                </p>
+
+                <p>
+                  Nos responsables vous contacteront prochainement
+                  afin de confirmer votre commande et de convenir
+                  des modalités de livraison.
+                </p>
+
+                <button
+                  type="button"
+                  className="commande-success-button"
+                  onClick={fermerCommande}
+                >
+                  Terminer
+                  <ArrowRight size={15} />
+                </button>
               </div>
 
-              <span className="commande-product-status">
-                {selectedProduct.status}
-              </span>
-            </div>
+            ) : (
 
-            {/* FORMULAIRE */}
-            <form
-              className="commande-form"
-              onSubmit={handleSubmit}
-            >
+              /* FORMULAIRE DE COMMANDE */
+              <>
+                {/* EN-TÊTE DE LA FENÊTRE */}
+                <div className="commande-header">
+                  <div className="commande-icon">
+                    <ShoppingBag size={21} />
+                  </div>
 
-              <div className="commande-section-title">
-                <User size={15} />
-                Informations personnelles
-              </div>
+                  <span>VARY HIKARI</span>
 
-              <div className="commande-field">
-                <label htmlFor="commande-nom">
-                  Nom et prénom *
-                </label>
+                  <h3 id="commande-title">
+                    Votre commande
+                  </h3>
 
-                <input
-                  id="commande-nom"
-                  type="text"
-                  name="nom"
-                  placeholder="Votre nom complet"
-                  value={formData.nom}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="commande-fields-row">
-
-                <div className="commande-field">
-                  <label htmlFor="commande-telephone">
-                    Téléphone *
-                  </label>
-
-                  <input
-                    id="commande-telephone"
-                    type="tel"
-                    name="telephone"
-                    placeholder="+261 ..."
-                    value={formData.telephone}
-                    onChange={handleChange}
-                    required
-                  />
+                  <p>
+                    Complétez les informations ci-dessous pour
+                    effectuer votre demande.
+                  </p>
                 </div>
 
-                <div className="commande-field">
-                  <label htmlFor="commande-email">
-                    Adresse e-mail
-                  </label>
-
-                  <input
-                    id="commande-email"
-                    type="email"
-                    name="email"
-                    placeholder="exemple@email.com"
-                    value={formData.email}
-                    onChange={handleChange}
-                  />
-                </div>
-
-              </div>
-
-              <div className="commande-section-title">
-                <MapPin size={15} />
-                Adresse de livraison
-              </div>
-
-              <div className="commande-field">
-                <label htmlFor="commande-ville">
-                  Ville / Commune *
-                </label>
-
-                <input
-                  id="commande-ville"
-                  type="text"
-                  name="ville"
-                  placeholder="Ex : Antananarivo"
-                  value={formData.ville}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="commande-field">
-                <label htmlFor="commande-adresse">
-                  Adresse précise *
-                </label>
-
-                <input
-                  id="commande-adresse"
-                  type="text"
-                  name="adresse"
-                  placeholder="Quartier, rue, bâtiment..."
-                  value={formData.adresse}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="commande-section-title">
-                <Scale size={15} />
-                Quantité souhaitée
-              </div>
-
-              <div className="commande-field">
-                <label htmlFor="commande-quantite">
-                  Nombre de kilogrammes *
-                </label>
-
-                <div className="commande-quantity">
-                  <input
-                    id="commande-quantite"
-                    type="number"
-                    name="quantite"
-                    min="1"
-                    step="1"
-                    value={formData.quantite}
-                    onChange={handleChange}
-                    required
+                {/* RÉCAPITULATIF PRODUIT */}
+                <div className="commande-product">
+                  <img
+                    src={selectedProduct.image}
+                    alt={selectedProduct.name}
                   />
 
-                  <span>kg</span>
-                </div>
-              </div>
+                  <div className="commande-product-info">
+                    <h4>{selectedProduct.name}</h4>
 
-              {/* TOTAL */}
-              <div className="commande-total">
-                <div>
-                  <span>Prix unitaire</span>
-                  <strong>
-                    {formatPrix(selectedProduct.price)} / kg
-                  </strong>
-                </div>
+                    <span>
+                      {formatPrix(selectedProduct.price)} / kg
+                    </span>
+                  </div>
 
-                <div>
-                  <span>Quantité</span>
-                  <strong>{formData.quantite} kg</strong>
+                  <span className="commande-product-status">
+                    {selectedProduct.status}
+                  </span>
                 </div>
 
-                <div className="commande-total-final">
-                  <span>Montant estimé</span>
-                  <strong>{formatPrix(prixTotal)}</strong>
-                </div>
+                {/* FORMULAIRE */}
+                <form
+                  className="commande-form"
+                  onSubmit={handleSubmit}
+                >
 
-                <small>
-                  Les frais de livraison éventuels seront
-                  confirmés lors de la validation de votre commande.
-                </small>
-              </div>
+                  {/* INFORMATIONS PERSONNELLES */}
+                  <div className="commande-section-title">
+                    <User size={15} />
+                    Informations personnelles
+                  </div>
 
-              {/* MESSAGE */}
-              <div className="commande-field">
-                <label htmlFor="commande-message">
-                  Message supplémentaire (facultatif)
-                </label>
+                  <div className="commande-field">
+                    <label htmlFor="commande-nom">
+                      Nom et prénom *
+                    </label>
 
-                <textarea
-                  id="commande-message"
-                  name="message"
-                  rows={3}
-                  placeholder="Une précision concernant votre commande..."
-                  value={formData.message}
-                  onChange={handleChange}
-                />
-              </div>
+                    <input
+                      id="commande-nom"
+                      type="text"
+                      name="nom"
+                      placeholder="Votre nom complet"
+                      value={formData.nom}
+                      onChange={handleChange}
+                      required
+                      minLength={2}
+                    />
+                  </div>
 
-              {/* VALIDATION */}
-              <button
-                type="submit"
-                className="commande-submit"
-              >
-                Envoyer ma demande
-                <Check size={16} />
-              </button>
+                  <div className="commande-fields-row">
+                    <div className="commande-field">
+                      <label htmlFor="commande-telephone">
+                        Téléphone *
+                      </label>
 
-              <p className="commande-note">
-                Votre demande sera transmise à l'équipe Vary Hikari.
-                La commande sera confirmée après vérification.
-              </p>
+                      <input
+                        id="commande-telephone"
+                        type="tel"
+                        name="telephone"
+                        placeholder="+261 ..."
+                        value={formData.telephone}
+                        onChange={handleChange}
+                        required
+                        minLength={7}
+                      />
+                    </div>
 
-            </form>
+                    <div className="commande-field">
+                      <label htmlFor="commande-email">
+                        Adresse e-mail
+                      </label>
+
+                      <input
+                        id="commande-email"
+                        type="email"
+                        name="email"
+                        placeholder="exemple@email.com"
+                        value={formData.email}
+                        onChange={handleChange}
+                      />
+                    </div>
+                  </div>
+
+                  {/* ADRESSE DE LIVRAISON */}
+                  <div className="commande-section-title">
+                    <MapPin size={15} />
+                    Adresse de livraison
+                  </div>
+
+                  <div className="commande-field">
+                    <label htmlFor="commande-ville">
+                      Ville / Commune *
+                    </label>
+
+                    <input
+                      id="commande-ville"
+                      type="text"
+                      name="ville"
+                      placeholder="Ex : Antananarivo"
+                      value={formData.ville}
+                      onChange={handleChange}
+                      required
+                      minLength={2}
+                    />
+                  </div>
+
+                  <div className="commande-field">
+                    <label htmlFor="commande-adresse">
+                      Adresse précise *
+                    </label>
+
+                    <input
+                      id="commande-adresse"
+                      type="text"
+                      name="adresse"
+                      placeholder="Quartier..."
+                      value={formData.adresse}
+                      onChange={handleChange}
+                      required
+                      minLength={4}
+                    />
+                  </div>
+
+                  {/* QUANTITÉ */}
+                  <div className="commande-section-title">
+                    <Scale size={15} />
+                    Quantité souhaitée
+                  </div>
+
+                  <div className="commande-field">
+                    <label htmlFor="commande-quantite">
+                      Nombre de kilogrammes *
+                    </label>
+
+                    <div className="commande-quantity">
+                      <input
+                        id="commande-quantite"
+                        type="number"
+                        name="quantite"
+                        min="1"
+                        step="1"
+                        value={formData.quantite || ""}
+                        onChange={handleChange}
+                        required
+                      />
+
+                      <span>kg</span>
+                    </div>
+                  </div>
+
+                  {/* TOTAL */}
+                  <div className="commande-total">
+                    <div>
+                      <span>Prix unitaire</span>
+
+                      <strong>
+                        {formatPrix(selectedProduct.price)} / kg
+                      </strong>
+                    </div>
+
+                    <div>
+                      <span>Quantité</span>
+
+                      <strong>
+                        {formData.quantite} kg
+                      </strong>
+                    </div>
+
+                    <div className="commande-total-final">
+                      <span>Montant estimé</span>
+
+                      <strong>
+                        {formatPrix(prixTotal)}
+                      </strong>
+                    </div>
+
+                    <small>
+                      Les frais de livraison éventuels seront
+                      confirmés lors de la validation de votre commande.
+                    </small>
+                  </div>
+
+                  {/* MESSAGE */}
+                  <div className="commande-field">
+                    <label htmlFor="commande-message">
+                      Message supplémentaire (facultatif)
+                    </label>
+
+                    <textarea
+                      id="commande-message"
+                      name="message"
+                      rows={3}
+                      placeholder="Une précision concernant votre commande..."
+                      value={formData.message}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  {/* BOUTON DE VALIDATION */}
+                  <button
+                    type="submit"
+                    className="commande-submit"
+                    disabled={!formulaireValide || isSending}
+                  >
+                    {isSending ? (
+                      "Envoi en cours..."
+                    ) : (
+                      <>
+                        Envoyer ma demande
+                        <Check size={16} />
+                      </>
+                    )}
+                  </button>
+
+                  <p className="commande-note">
+                    Votre demande sera transmise à l'équipe Vary Hikari.
+                    La commande sera confirmée après vérification.
+                  </p>
+
+                </form>
+              </>
+            )}
           </div>
         </div>
       )}

@@ -1,11 +1,14 @@
 
 import "./PourquoiNous.scss";
+
 import {
   Gem,
   Wallet,
   Van,
   ShieldCheck,
 } from "lucide-react";
+
+import useScrollReveal from "../hooks/useScrollReveal";
 
 const avantages = [
   {
@@ -36,35 +39,55 @@ const avantages = [
 ];
 
 function PourquoiNous() {
+  const revealRef = useScrollReveal<HTMLElement>();
+
   return (
-    <section className="pourquoi-nous" id="pourquoi-nous">
+    <section
+      className="pourquoi-nous"
+      id="pourquoi-nous"
+      ref={revealRef}
+    >
+      {/* EN-TÊTE */}
       <div className="pourquoi-header">
+
         <div className="prq">
           <span></span>
           <p>Pourquoi choisir Vary Hikari ?</p>
           <span></span>
         </div>
 
-        <h2>
+        <h2 data-reveal="up" data-delay="100">
           Le luxe du bon riz,
           <br />
           <em>à un prix accessible.</em>
         </h2>
 
-        <p className="pourquoi-intro">
+        <p
+          className="pourquoi-intro"
+          data-reveal="up"
+          data-delay="200"
+        >
           Nous croyons que chacun mérite de savourer un riz de qualité
           supérieure. Chez Vary Hikari, nous réunissons qualité,
           accessibilité et sérieux pour vous offrir une expérience
           d'achat en toute confiance.
         </p>
+
       </div>
 
+      {/* CARTES DES AVANTAGES */}
       <div className="avantages-grid">
-        {avantages.map((avantage) => {
+
+        {avantages.map((avantage, index) => {
           const Icon = avantage.icon;
 
           return (
-            <div className="avantage-card" key={avantage.titre}>
+            <div
+              className="avantage-card"
+              key={avantage.titre}
+              data-reveal="up"
+              data-delay={index * 130}
+            >
               <div className="avantage-icon">
                 <Icon size={21} strokeWidth={1.6} />
               </div>
@@ -86,6 +109,7 @@ function PourquoiNous() {
             </div>
           );
         })}
+
       </div>
     </section>
   );

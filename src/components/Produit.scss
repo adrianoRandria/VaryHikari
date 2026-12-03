@@ -104,6 +104,7 @@
           font-size: 20px;
           margin-bottom: 10px;
           font-family: var(--fontitre);
+          text-wrap: nowrap;
         }
   
         strong {
@@ -686,5 +687,541 @@
   small,
   button {
     font-family: var(--font-ppale);
+  }
+}
+
+.commande-submit {
+  &:disabled {
+    background: #b8bdb8;
+    color: #eeeeee;
+    cursor: not-allowed;
+    opacity: 0.7;
+    transform: none;
+  }
+
+  &:disabled:hover {
+    background: #b8bdb8;
+    transform: none;
+  }
+}
+
+
+.commande-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  padding: 35px 15px 20px;
+
+  animation: commandeUp .35s ease;
+
+  .commande-success-icon {
+    width: 65px;
+    height: 65px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    background: rgba(37, 77, 53, .09);
+    color: #254D35;
+
+    margin-bottom: 20px;
+  }
+
+  .commande-success-label {
+    color: #C9972C;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  h3 {
+    color: #254D35;
+    font-family: var(--fontitre);
+    font-size: 21px;
+    margin: 10px 0 12px;
+  }
+
+  p {
+    max-width: 390px;
+    color: #888;
+    font-family: var(--font-ppale);
+    font-size: 11px;
+    line-height: 1.8;
+    margin-bottom: 12px;
+  }
+
+  .commande-success-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    margin-top: 15px;
+    padding: 11px 25px;
+
+    border: none;
+    border-radius: 30px;
+
+    background: #254D35;
+    color: white;
+
+    font-family: var(--font-ppale);
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: .3s ease;
+
+    &:hover {
+      background: #C9972C;
+      transform: translateY(-2px);
+    }
+  }
+}
+
+/* =========================================
+   TABLETTE
+========================================= */
+
+@media screen and (max-width: 900px) {
+  .produit {
+    .produit-container {
+      padding-bottom: 25px;
+    }
+  }
+
+  .produit-header {
+    padding: 0 20px;
+
+    .produit-description {
+      max-width: 520px;
+    }
+  }
+
+  .carousel-container {
+    width: 100%;
+    max-width: 750px;
+  }
+
+  .carousel-stage {
+    height: 420px;
+  }
+
+  .product-card {
+    width: 245px;
+  }
+
+  .product-card.left {
+    transform: translateX(-100%) scale(0.78);
+  }
+
+  .product-card.right {
+    transform: translateX(100%) scale(0.78);
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media screen and (max-width: 600px) {
+  .produit {
+    width: 100%;
+    overflow: hidden;
+
+    .produit-container {
+      width: 100%;
+      padding-bottom: 20px;
+    }
+  }
+
+  /* EN-TÊTE */
+
+  .produit-header {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 18px;
+    box-sizing: border-box;
+    margin-bottom: 10px;
+
+    .produit-description {
+      font-size: 11px;
+      line-height: 1.8;
+      max-width: 420px;
+    }
+  }
+
+  /* CARROUSEL */
+
+  .carousel-container {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 10px;
+    overflow: hidden;
+
+  }
+
+  .carousel-stage {
+    // width: 80%;
+    height: 405px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-card {
+    width: min(220px, 76vw);
+    border-radius: 16px;
+
+    .product-image {
+      height: 185px;
+      overflow: hidden;
+
+      img {
+        width: 100%;
+        // height: 100%;
+        object-fit: cover;
+      }
+
+      .product-status {
+        top: 10px;
+        left: 10px;
+        padding: 6px 10px;
+        font-size: 9px;
+      }
+    }
+
+    .product-info {
+      padding: 18px 15px 8px;
+
+      .hed {
+        gap: 8px;
+        align-items: flex-start;
+
+        h3 {
+          font-size: 17px;
+          text-align: left;
+          margin: 0;
+        }
+
+        strong {
+          font-size: 11px;
+          white-space: nowrap;
+          margin-top: 2px;
+        }
+      }
+
+      p {
+        font-size: 10px;
+        line-height: 1.6;
+        min-height: 48px;
+        margin-top: 10px;
+      }
+    }
+  }
+
+  /* PRODUIT CENTRAL */
+
+  .product-card.center {
+    transform: translateX(0) scale(1);
+    z-index: 3;
+    opacity: 1;
+  }
+
+  /* PRODUITS LATÉRAUX */
+
+  .product-card.left {
+    transform: translateX(-82%) scale(0.76);
+    z-index: 1;
+    opacity: 0.45;
+  }
+
+  .product-card.right {
+    transform: translateX(82%) scale(0.76);
+    z-index: 1;
+    opacity: 0.45;
+  }
+
+  /* BOUTON COMMANDER */
+
+  .product-order {
+    width: calc(100% - 30px);
+    margin: 5px auto 15px;
+    padding: 10px;
+    font-size: 10px;
+    gap: 7px;
+  }
+
+  /* INDICATEURS */
+
+  .carousel-indicators {
+    margin-top: 15px;
+    gap: 9px;
+
+    button {
+      width: 8px;
+      height: 8px;
+
+      &.active {
+        width: 24px;
+      }
+    }
+  }
+
+  /* =====================================
+     FENÊTRE DE COMMANDE
+  ===================================== */
+
+  .commande-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+
+    padding: 12px;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow-y: auto;
+  }
+
+  .commande-modal {
+    width: 100%;
+    max-width: 480px;
+    max-height: 92vh;
+    max-height: 92dvh;
+
+    padding: 23px 17px;
+    margin: auto;
+
+    box-sizing: border-box;
+    border-radius: 15px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+
+    .commande-header {
+      margin-bottom: 18px;
+
+      h3 {
+        font-size: 20px;
+      }
+
+      p {
+        font-size: 10px;
+        line-height: 1.7;
+      }
+    }
+
+    .commande-close {
+      top: 12px;
+      right: 12px;
+      width: 30px;
+      height: 30px;
+    }
+
+    .commande-product {
+      gap: 10px;
+      padding: 10px;
+      margin-bottom: 18px;
+
+      img {
+        width: 55px;
+        height: 55px;
+        flex-shrink: 0;
+      }
+
+      .commande-product-info {
+        min-width: 0;
+
+        h4 {
+          font-size: 12px;
+        }
+
+        span {
+          font-size: 10px;
+        }
+      }
+    }
+
+    .commande-form {
+      gap: 12px;
+    }
+
+    .commande-section-title {
+      font-size: 11px;
+    }
+
+    .commande-field {
+      min-width: 0;
+
+      label {
+        font-size: 10px;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 12px;
+        font-size: 12px;
+      }
+    }
+
+    .commande-fields-row {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .commande-total {
+      padding: 12px;
+
+      > div {
+        span,
+        strong {
+          font-size: 10px;
+        }
+      }
+
+      .commande-total-final strong {
+        font-size: 16px;
+      }
+    }
+
+    .commande-submit {
+      padding: 13px 10px;
+      font-size: 11px;
+    }
+
+    .commande-note {
+      font-size: 9px;
+    }
+  }
+
+  /* CONFIRMATION */
+
+  .commande-success {
+    padding: 30px 8px 15px;
+
+    .commande-success-icon {
+      width: 58px;
+      height: 58px;
+    }
+
+    h3 {
+      font-size: 19px;
+    }
+
+    p {
+      font-size: 10px;
+    }
+  }
+}
+
+/* =========================================
+   PETITS TÉLÉPHONES
+========================================= */
+
+@media screen and (max-width: 380px) {
+  .carousel-stage {
+    height: 385px;
+    // background-color: red;
+  }
+
+  .product-card {
+    width: 180px;
+
+
+    .product-image {
+      height: 170px;
+    }
+
+    .product-info {
+      padding: 15px 12px 7px;
+
+      .hed {
+        h3 {
+          font-size: 15px;
+        }
+
+        strong {
+          font-size: 10px;
+        }
+      }
+
+      p {
+        font-size: 9px;
+      }
+    }
+  }
+
+  .product-card.left {
+    transform: translateX(-78%) scale(0.72);
+  }
+
+  .product-card.right {
+    transform: translateX(78%) scale(0.72);
+  }
+
+  .commande-overlay {
+    padding: 8px;
+  }
+
+  .commande-modal {
+    padding: 22px 13px;
+    max-height: 94vh;
+    max-height: 94dvh;
+  }
+}
+
+/* =========================================
+   TRÈS PETITS ÉCRANS
+========================================= */
+
+@media screen and (max-width: 340px) {
+  .carousel-stage {
+    height: 365px;
+  }
+
+  .product-card {
+    width: 180px;
+    max-width: 76vw;
+  }
+
+  .product-card.left {
+    transform: translateX(-75%) scale(0.68);
+  }
+
+  .product-card.right {
+    transform: translateX(75%) scale(0.68);
+  }
+}
+
+/* GESTION DU SWIPE TACTILE */
+.carousel-stage {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.product-card {
+  -webkit-user-select: none;
+  user-select: none;
+
+  img {
+    -webkit-user-drag: none;
+    user-select: none;
+    pointer-events: none;
   }
 }
