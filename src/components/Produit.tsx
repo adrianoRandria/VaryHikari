@@ -16,6 +16,7 @@ import "./Produit.scss";
 import {
   useState,
   useRef,
+  useEffect,
   type FormEvent,
   type ChangeEvent,
   type TouchEvent,
@@ -98,7 +99,6 @@ function Produit() {
     const deltaX = touch.clientX - touchStartRef.current.x;
     const deltaY = touch.clientY - touchStartRef.current.y;
 
-    // Détecter uniquement les glissements horizontaux
     if (
       Math.abs(deltaX) > 50 &&
       Math.abs(deltaX) > Math.abs(deltaY) * 1.2
@@ -106,12 +106,10 @@ function Produit() {
       lastSwipeTimeRef.current = Date.now();
 
       if (deltaX < 0) {
-        // Glissement vers la gauche : produit suivant
         setActiveIndex((current) =>
           (current + 1) % products.length
         );
       } else {
-        // Glissement vers la droite : produit précédent
         setActiveIndex((current) =>
           (current - 1 + products.length) % products.length
         );
@@ -124,6 +122,19 @@ function Produit() {
   // Produit sélectionné pour la commande
   const [selectedProduct, setSelectedProduct] =
     useState<(typeof products)[number] | null>(null);
+
+  // Bloquer le défilement du body lorsque la fenêtre est ouverte
+  useEffect(() => {
+    if (!selectedProduct) return;
+
+    const ancienOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = ancienOverflow;
+    };
+  }, [selectedProduct]);
 
   // Informations du client
   const [formData, setFormData] = useState({
@@ -142,13 +153,15 @@ function Produit() {
   // Vérification des informations obligatoires
   const formulaireValide =
     formData.nom.trim().length >= 2 &&
-    formData.telephone.replace(/\D/g, "").length >= 7 &&
+    /^\d{10}$/.test(formData.telephone) &&
     formData.ville.trim().length >= 2 &&
     formData.adresse.trim().length >= 4 &&
     Number.isInteger(formData.quantite) &&
     formData.quantite >= 1 &&
-    (!formData.email.trim() ||
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email));
+    (
+      !formData.email.trim() ||
+      /^[^\s@]+@gmail\.com$/i.test(formData.email.trim())
+    );
 
   // Déterminer la position des cartes
   const getPosition = (index: number) => {
@@ -200,6 +213,20 @@ function Produit() {
     }));
   };
 
+  // Téléphone : accepter uniquement 10 chiffres
+  const handleTelephoneChange = (
+    e: ChangeEvent<HTMLInputElement>
+  ) => {
+    const telephone = e.target.value
+      .replace(/\D/g, "")
+      .slice(0, 10);
+
+    setFormData((prev) => ({
+      ...prev,
+      telephone,
+    }));
+  };
+
   // Calcul du prix total
   const prixTotal = selectedProduct
     ? selectedProduct.price * formData.quantite
@@ -215,12 +242,10 @@ function Produit() {
 
     if (!selectedProduct || !formulaireValide || isSending) return;
 
-    // Identifiants EmailJS
     const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
     const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
     const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-    // Vérifier la configuration
     if (!serviceId || !templateId || !publicKey) {
       alert(
         "La configuration de l'envoi des e-mails est incomplète."
@@ -228,7 +253,6 @@ function Produit() {
       return;
     }
 
-    // Informations transmises à EmailJS
     const templateParams = {
       to_email: emailContact,
 
@@ -237,15 +261,16 @@ function Produit() {
       quantity: formData.quantite,
       total_price: formatPrix(prixTotal),
 
-      customer_name: formData.nom,
+      customer_name: formData.nom.trim(),
       customer_phone: formData.telephone,
-      customer_email: formData.email || "Non renseigné",
+      customer_email: formData.email.trim() || "Non renseigné",
 
-      customer_city: formData.ville,
-      delivery_address: formData.adresse,
+      customer_city: formData.ville.trim(),
+      delivery_address: formData.adresse.trim(),
 
       customer_message:
-        formData.message || "Aucune précision supplémentaire.",
+        formData.message.trim() ||
+        "Aucune précision supplémentaire.",
     };
 
     try {
@@ -258,7 +283,6 @@ function Produit() {
         { publicKey }
       );
 
-      // Afficher la fenêtre de confirmation
       setCommandeEnvoyee(true);
 
     } catch (error) {
@@ -419,7 +443,6 @@ function Produit() {
             {/* CONFIRMATION OU FORMULAIRE */}
             {commandeEnvoyee ? (
 
-              /* MESSAGE DE CONFIRMATION */
               <div className="commande-success">
                 <div className="commande-success-icon">
                   <Check size={27} />
@@ -454,7 +477,6 @@ function Produit() {
 
             ) : (
 
-              /* FORMULAIRE DE COMMANDE */
               <>
                 {/* EN-TÊTE DE LA FENÊTRE */}
                 <div className="commande-header">
@@ -520,6 +542,7 @@ function Produit() {
                       onChange={handleChange}
                       required
                       minLength={2}
+                      disabled={isSending}
                     />
                   </div>
 
@@ -533,11 +556,15 @@ function Produit() {
                         id="commande-telephone"
                         type="tel"
                         name="telephone"
-                        placeholder="+261 ..."
+                        placeholder="0333477416"
                         value={formData.telephone}
-                        onChange={handleChange}
+                        onChange={handleTelephoneChange}
                         required
-                        minLength={7}
+                        maxLength={10}
+                        inputMode="numeric"
+                        pattern="[0-9]{10}"
+                        title="Le numéro doit contenir exactement 10 chiffres."
+                        disabled={isSending}
                       />
                     </div>
 
@@ -550,9 +577,12 @@ function Produit() {
                         id="commande-email"
                         type="email"
                         name="email"
-                        placeholder="exemple@email.com"
+                        placeholder="exemple@gmail.com"
                         value={formData.email}
                         onChange={handleChange}
+                        pattern="[a-zA-Z0-9._%+-]+@gmail\.com"
+                        title="Veuillez utiliser une adresse Gmail se terminant par @gmail.com."
+                        disabled={isSending}
                       />
                     </div>
                   </div>
@@ -577,6 +607,7 @@ function Produit() {
                       onChange={handleChange}
                       required
                       minLength={2}
+                      disabled={isSending}
                     />
                   </div>
 
@@ -594,6 +625,7 @@ function Produit() {
                       onChange={handleChange}
                       required
                       minLength={4}
+                      disabled={isSending}
                     />
                   </div>
 
@@ -618,6 +650,7 @@ function Produit() {
                         value={formData.quantite || ""}
                         onChange={handleChange}
                         required
+                        disabled={isSending}
                       />
 
                       <span>kg</span>
@@ -669,6 +702,7 @@ function Produit() {
                       placeholder="Une précision concernant votre commande..."
                       value={formData.message}
                       onChange={handleChange}
+                      disabled={isSending}
                     />
                   </div>
 

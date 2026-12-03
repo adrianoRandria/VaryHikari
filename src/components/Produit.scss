@@ -1225,3 +1225,13 @@
     pointer-events: none;
   }
 }
+
+/* ISOLER LE SCROLL DE LA FENÊTRE DE COMMANDE */
+.commande-overlay {
+  overscroll-behavior: contain;
+}
+
+.commande-modal {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}

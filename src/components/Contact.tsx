@@ -287,14 +287,16 @@ function Contact() {
               <div className="form-group">
                 <label htmlFor="email">Adresse e-mail *</label>
 
-                <input
+               <input
                   type="email"
                   id="email"
                   name="email"
-                  placeholder="exemple@email.com"
+                  placeholder="exemple@gmail.com"
                   value={formData.email}
                   onChange={handleChange}
                   required
+                  pattern="[a-zA-Z0-9._%+-]+@gmail\.com"
+                  title="Veuillez utiliser une adresse Gmail se terminant par @gmail.com."
                   disabled={isSending}
                 />
               </div>
@@ -310,11 +312,23 @@ function Contact() {
                   type="tel"
                   id="telephone"
                   name="telephone"
-                  placeholder="+261 ..."
+                  placeholder="0333477416"
                   value={formData.telephone}
-                  onChange={handleChange}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, "").slice(0, 10);
+
+                    setFormData((prev) => ({
+                      ...prev,
+                      telephone: value,
+                    }));
+
+                    setMessageStatus(null);
+                  }}
+                  required
+                  maxLength={10}
+                  inputMode="numeric"
                   disabled={isSending}
-                />
+                  />
               </div>
 
               <div className="form-group">
